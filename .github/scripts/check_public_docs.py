@@ -8,6 +8,7 @@ Only tracked files are checked; local Git metadata and scratch files are ignored
 
 import argparse
 import hashlib
+import json
 import ipaddress
 from pathlib import Path
 import re
@@ -23,6 +24,20 @@ ARTWORK = {
 
 ALLOWED = {
     *ARTWORK,
+    "coapi/framework/console.py",
+    "coapi/framework/investigation.py",
+    "coapi/framework/release.py",
+    "coapi/server/inspector.py",
+    "coapi/workbench/diagnostics.py",
+    "docs/field-guide.md",
+    "docs/index.html",
+    "docs/openapi.json",
+    "examples/baseline.json",
+    "examples/candidate.json",
+    "examples/duplicate.json",
+    "examples/review.json",
+    "tests/test_contracts_02.py",
+    "tests/test_operations.py",
     ".github/ISSUE_TEMPLATE/bug_report.md",
     ".github/ISSUE_TEMPLATE/feature_request.md",
     ".github/PULL_REQUEST_TEMPLATE.md",
@@ -238,6 +253,8 @@ def check(root):
             errors.append(f"{name}: content must be UTF-8")
             continue
         errors.extend(disclosure_errors(name, text))
+        if name.endswith(".json"):
+            json.loads(text)
         if name.endswith(".md"):
             errors.extend(link_errors(root, name, text))
     return errors

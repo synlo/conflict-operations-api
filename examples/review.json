@@ -1,0 +1,13 @@
+{
+  "identity": {
+    "build": "demo.2",
+    "environment": "local"
+  },
+  "tasks": [
+    "provider-order",
+    "resource-ownership",
+    "log-summary",
+    "client-check",
+    "restore-check"
+  ]
+}

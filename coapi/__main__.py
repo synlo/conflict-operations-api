@@ -44,7 +44,11 @@ def main():
     sub.add_parser("search").add_argument("query")
     sub.add_parser("audit").add_argument("config", type=Path)
     sub.add_parser("log").add_argument("file", type=Path)
+    from .framework import console
+    console.register(sub)
     args = parser.parse_args()
+    if args.action in console.COMMANDS:
+        return console.run(args)
     if args.action == "demo":
         with tempfile.TemporaryDirectory() as tmp, Store(Path(tmp).resolve(), mode=MODE, create=True) as db:
             remember(db, "preview-missing", "Workbench preview is missing after a provider update.")

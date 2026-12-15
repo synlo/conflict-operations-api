@@ -1,0 +1,25 @@
+{
+  "providers": [
+    {
+      "id": "000000000000000A",
+      "version": "1.0.0",
+      "bytes": 4096
+    },
+    {
+      "id": "000000000000000B",
+      "version": "1.1.0",
+      "requires": [
+        "000000000000000A"
+      ],
+      "bytes": 1024
+    }
+  ],
+  "catalog": [
+    {
+      "provider": "000000000000000B",
+      "resource": "000000000000000C",
+      "category": "Transport",
+      "path": "Samples/Transport.et"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Local incident memory and release tools for Arma Reforger communities. Try an offline catalog review with synthetic data.">
+<title>Conflict Operations · Community Framework</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101512;color:#f4efdc;font:17px/1.55 system-ui,sans-serif}main,nav,footer{max-width:1090px;margin:auto;padding:24px 5%}
+nav,footer,.row{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}nav{font-size:.86rem;font-weight:700}
+a{color:#dada92;text-underline-offset:4px}a:hover{color:white}strong{color:#ebcb8c}
+.hero{width:100%;height:auto;object-fit:contain;object-position:50% 44%;border-radius:8px}
+h1,h2{line-height:1.08;letter-spacing:-.035em}h1{font-size:clamp(2.3rem,6vw,4.7rem);max-width:17ch;margin:20px 0}h2{font-size:1.8rem}
+p{max-width:62ch;color:#c4cabe}code,pre,.label{font-family:ui-monospace,Consolas,monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#dada92}
+.label{letter-spacing:.12em;font-size:.78rem;color:#dada92;margin:30px 0 10px}section,footer{border-top:1px solid #485041;margin-top:38px}
+article{flex:1 1 230px;align-self:stretch}article,aside{background:#1c241f;padding:22px;border:1px solid #3d483d;border-radius:9px}
+button,.action{display:inline-block;background:#e3dd9d;color:#172115;font:inherit;font-weight:700;padding:10px 18px;margin:6px 8px 6px 0;text-decoration:none;border:0;border-radius:6px;cursor:pointer}button:hover,.action:hover{background:#fff;color:#14180f}button[aria-pressed=false]{background:#364336;color:#ebeeda}
+footer{font-size:.87rem;padding-bottom:50px}output{display:block;margin-top:12px;color:#c4cabe}a:focus-visible,button:focus-visible{outline:3px solid #f4a14b;outline-offset:4px}
+@media(max-width:600px){nav{gap:10px}main{padding-top:0}article{flex-basis:100%}}
+</style></head>
+<body><nav aria-label="Project links"><b>CO / FRAMEWORK</b><a href="#demo">Example</a><a href="openapi.json">API</a><a href="https://github.com/synlo/conflict-operations-api">GitHub ↗</a></nav>
+<main><img class="hero" src="https://raw.githubusercontent.com/synlo/conflict-operations-api/main/assets/conflict-operations-everon.png" alt="Conflict Operations · Cold War on Everon">
+<div class="label">COMMUNITY EDITION &nbsp; / &nbsp; 0.2.0</div>
+<h1>What changed since the last good build?</h1>
+<p>Find recurring Workbench errors, compare mod lists and verify the package your players receive. Built for Arma Reforger communities. Runs on your machine with Python 3.11+.</p>
+<a class="action" href="https://github.com/synlo/conflict-operations-api/releases/latest">Get the tools</a>
+<a href="https://github.com/synlo/conflict-operations-api/blob/main/docs/field-guide.md">Read the field guide</a>
+<section id="demo"><div class="label">01 &nbsp; / &nbsp; CATALOG REVIEW</div>
+<h2>One transport. Two menu tiles.</h2>
+<p>Compare these sample registrations. Both tiles reference the same resource in the same category. Toggle the candidate to see what changes when the extra row is removed.</p>
+<aside>
+<button id="before" aria-pressed="true">Reported build</button><button id="after" aria-pressed="false">Candidate</button>
+<pre id="rows">01    Transport    …000C
+02    Transport    …000C</pre>
+<output aria-live="polite" id="finding">Duplicate entry in row 2. Check both registrations in Workbench.</output>
+</aside>
+<p>Reproduce the check from the repository root with the included synthetic samples.</p>
+<pre>python -m coapi inspect examples/duplicate.json
+python -m coapi inspect examples/candidate.json</pre></section>
+<section><div class="label">02 &nbsp; / &nbsp; OPERATOR TOOLS</div>
+<h2>Keep evidence between updates</h2>
+<div class="row"><article><strong>Incident memory</strong><p>Record a symptom. Search earlier cases and compare the environments.</p><code>python -m coapi demo</code></article>
+<article><strong>Workbench</strong><p>Compare two sessions without copying player details into a public report.</p><code>python -m coapi triage a.log b.log</code></article>
+<article><strong>Delivery</strong><p>Bind the package hash and byte count to a release and its source revision.</p><a href="https://github.com/synlo/conflict-operations-api/blob/main/docs/field-guide.md#match-the-delivery-to-the-build">Verify a download</a></article></div></section>
+<section><div class="label">03 &nbsp; / &nbsp; COMMUNITY</div>
+<h2>Bring a reproducible case</h2><p>Share what you expected, what happened and the smallest sample that reproduces it. Keep account data and real server logs private.</p>
+<a class="action" href="https://github.com/synlo/conflict-operations-api/discussions">Join discussions</a>
+<a href="https://discord.gg/JhcPQbXdEB">Discord and voluntary support ↗</a></section></main>
+<footer>Conflict Operations · Source available for noncommercial use<a href="https://github.com/synlo/conflict-operations-api/blob/main/LICENSE">Community license</a></footer>
+<script>
+const byId=id=>document.getElementById(id);
+function show(clean){
+ const items=clean?['…000C']:['…000C','…000C'];
+ byId('before').setAttribute('aria-pressed',String(!clean));
+ byId('after').setAttribute('aria-pressed',String(clean));
+ byId('rows').textContent=items.map((x,i)=>'0'+(i+1)+'    Transport    '+x).join('\n');
+ byId('finding').textContent=new Set(items).size===items.length?'One registration remains. Verify the preview in game.':'Duplicate entry in row 2. Check both registrations in Workbench.';
+}
+byId('before').onclick=()=>show(false);
+byId('after').onclick=()=>show(true);
+</script></body></html>

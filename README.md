@@ -6,6 +6,22 @@ When a Workbench preview goes missing after a mod update, the first question is 
 
 [Play on Everon](https://reforger.armaplatform.com/workshop/214D2C8E8B057F3C) · [Join Discord](https://discord.gg/JhcPQbXdEB) · [Operator guide](docs/operations.md) · [Contribute](CONTRIBUTING.md)
 
+[Interactive tour](https://synlo.github.io/conflict-operations-api/) · [Field guide](docs/field-guide.md) · [OpenAPI](docs/openapi.json) · [Discussions](https://github.com/synlo/conflict-operations-api/discussions)
+
+## Try a catalog check
+
+Two identical rows appear in a vehicle menu. Run `python -m coapi inspect examples/duplicate.json` to identify the duplicate and `python -m coapi inspect examples/candidate.json` to check the corrected manifest. The first command intentionally reports a finding. Both work offline.
+
+```mermaid
+flowchart LR
+    A[Provider manifest] --> B[Dependency and catalog checks]
+    C[Workbench sessions] --> D[Log comparison]
+    B --> E[Operator review]
+    D --> E
+    E --> F[Local incident notes]
+    E --> G[Package receipt]
+```
+
 ## First five minutes
 
 Use Python 3.11 or newer with SQLite FTS5. From the repository root, run the temporary demo. It needs no account and leaves no case database behind.
@@ -28,6 +44,10 @@ The search returns the recorded note, its time and a compatibility assessment. U
 
 | Goal | Starting point |
 | --- | --- |
+| Compare providers and dependencies | `python -m coapi compare examples/baseline.json examples/candidate.json` |
+| Plan reviews against one evidence snapshot | `python -m coapi review-plan examples/review.json` |
+| Compare Workbench sessions | `python -m coapi triage before.log after.log` |
+| Match downloaded bytes to a revision | [Stamp and verify](docs/field-guide.md#match-the-delivery-to-the-build) |
 | Check duplicate provider IDs or a missing scenario | `python -m coapi audit Server.json` |
 | Count repeated error signatures without printing player details | `python -m coapi log console.log` |
 | Connect a local program to the Brain | [Loopback API](docs/operations.md#local-api) |

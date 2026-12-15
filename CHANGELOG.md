@@ -1,5 +1,15 @@
 # Release notes
 
+## 0.2.0 · Operator tools
+
+- Inspect provider graphs, detect catalog conflicts and compare two manifests.
+- Compare Workbench sessions without exporting raw log excerpts.
+- Group read-only reviews by evidence and flag stale results.
+- Bind package receipts to a version and full source revision.
+- Explore synthetic examples, the field guide and eight local API routes.
+
+Existing incident stores need no migration. Run `python -m coapi demo` after updating. This release changes the community tools only.
+
 ## 0.1.0 · Community preview
 
 - Start an empty local incident database and search previous observations.
