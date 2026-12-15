@@ -1,0 +1,150 @@
+import hashlib
+import hmac
+import json
+from pathlib import Path
+import secrets
+import sqlite3
+import tempfile
+from threading import Thread
+import unittest
+import urllib.error
+import urllib.request
+import uuid
+
+from coapi.__main__ import remember, lookup, Store, MODE, make_server
+from coapi.api.proofs import signed_claim
+from coapi.community import activity, funding, links
+from coapi.server.audit import review
+from coapi.workbench.report import profile
+
+
+class Tools(unittest.TestCase):
+    def test_local_memory(self):
+        with tempfile.TemporaryDirectory() as path:
+            with Store(path, mode=MODE, create=True) as db:
+                self.assertEqual(lookup(db, "missing"), [])
+                remember(db, "missing", "Preview missing")
+            with Store(path, mode=MODE, read_only=True) as db:
+                hit, = lookup(db, "missing")
+                self.assertFalse(hit["applicability"]["proofReusable"])
+                self.assertEqual(hit["summary"], "Preview missing")
+
+    def test_local_api(self):
+        with tempfile.TemporaryDirectory() as path:
+            with Store(path, mode=MODE, create=True):
+                pass
+            key = secrets.token_hex(24)
+            with make_server(path, mode=MODE, query_token=key, import_token=secrets.token_hex(24), port=0) as s:
+                t = Thread(target=s.serve_forever, daemon=True)
+                t.start()
+                try:
+                    address = f"http://127.0.0.1:{s.server_port}/v1/status"
+                    with self.assertRaises(urllib.error.HTTPError) as e:
+                        urllib.request.urlopen(address, timeout=4)
+                    self.assertIn(e.exception.code, (401, 403))
+                    req = urllib.request.Request(address, headers={"Authorization": "Bearer " + key})
+                    with urllib.request.urlopen(req, timeout=4) as r:
+                        self.assertEqual(json.load(r)["status"], "READY")
+                finally:
+                    s.shutdown()
+                    t.join(3)
+
+    def test_data_minimization(self):
+        rows = [{"modId": "a"*16}, {"modId": "A"*16}, {}]
+        result = review({"game": {"scenarioId": "demo", "mods": rows}})
+        self.assertEqual(len(result["findings"]), 2)
+        self.assertEqual(profile(["fatal message", "GUID mismatch", "fatal message"])["occurrences"],
+                         {"fatal": 2, "resource": 1})
+
+
+class Linking(unittest.TestCase):
+    def setUp(self):
+        self.db = links.open_store(":memory:")
+        self.addCleanup(self.db.close)
+        self.key = secrets.token_bytes(32)
+        self.msg = dict(code=links.begin(self.db, "a", 100), identity=str(uuid.uuid4()),
+                        server="example", issued=105, nonce=secrets.token_hex(16))
+
+    def attest(self, now=106):
+        raw = json.dumps(self.msg).encode()
+        sig = hmac.new(self.key, raw, hashlib.sha256).hexdigest()
+        signed_claim(self.db, raw, sig, self.key, "example", now)
+
+    def test_pair_and_revoke(self):
+        self.attest()
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.attest()
+        tag = links.challenge(self.db, "a", 110)
+        with self.assertRaises(ValueError):
+            links.confirm(self.db, "b", tag, 111)
+        links.confirm(self.db, "a", tag, 112)
+        self.assertEqual(len(links.reconcile(self.db, "example", ["a"], 120)["leases"]), 1)
+        self.assertFalse(links.reconcile(self.db, "example", None, 240)["leases"])
+        links.reconcile(self.db, "example", ["a"], 260)
+        self.assertFalse(links.reconcile(self.db, "example", [], 261)["leases"])
+        links.unlink(self.db, "a")
+        self.assertFalse(links.reconcile(self.db, "example", ["a"], 280)["leases"])
+
+    def test_invalid(self):
+        with self.assertRaises(ValueError):
+            self.attest(400)
+        self.msg["issued"] = 400
+        with self.assertRaises(ValueError):
+            self.attest(400)
+        self.msg["identity"] = "player name"
+        with self.assertRaises(ValueError):
+            self.attest()
+        with self.assertRaises(ValueError):
+            signed_claim(self.db, b"{}", "", self.key, "example", 104)
+
+
+class Recognition(unittest.TestCase):
+    def test_consent_and_refund(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        funding.install(db)
+        secret = secrets.token_hex(22)
+        event = dict(verification_token=secret, kofi_transaction_id="example", type="Donation",
+                     currency="USD", amount="4.00", timestamp="2025-01-01T12:00:00Z")
+        record = lambda: funding.receive(db, json.dumps(event), secret, "a", 1800000000)
+        self.assertTrue(record())
+        self.assertFalse(record())
+        self.assertEqual(funding.roles(db, "a", 1800000000), {"Supporter"})
+        self.assertEqual(funding.report(db, "2025-01")["recognition"], [])
+        funding.recognize(db, "a", "Tester")
+        self.assertEqual(funding.report(db, "2025-01")["recognition"], ["Tester"])
+        funding.recognize(db, "a")
+        self.assertEqual(funding.report(db, "2025-01")["recognition"], [])
+        funding.settle(db, "example", refunded=True)
+        self.assertFalse(funding.roles(db, "a", 1800000000))
+        self.assertEqual(funding.report(db, "2025-01")["lifetimeCents"], 0)
+        event.update(type="Subscription", tier_name="Bronze", kofi_transaction_id="example2")
+        record()
+        funding.settle(db, "example2", 1800000100)
+        self.assertEqual(funding.roles(db, "a", 1800000001), {"Bronze Supporter"})
+        self.assertEqual(funding.roles(db, "a", 1800000100), set())
+        event["verification_token"] = "wrong"
+        with self.assertRaises(ValueError):
+            record()
+
+
+class Feed(unittest.IsolatedAsyncioTestCase):
+    async def test_identity_and_retry(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        meta = dict(full_name="example/project", id=1, private=False, visibility="public", archived=False)
+        activity.validate(meta, "example/project", 1)
+        for bad in [dict(id=2), dict(private=True), dict(visibility="private")]:
+            with self.assertRaises(ValueError):
+                activity.validate({**meta, **bad}, "example/project", 1)
+        posts = []
+
+        async def send(room, text):
+            posts.append(text)
+
+        event = dict(id="a", type="IssuesEvent", repo=dict(name="example/project", id=1),
+                     public=True, created_at="2030", payload=dict(action="closed", issue=dict(number=3, title="@everyone")))
+        for _ in range(2):
+            await activity.deliver(db, [event], "example/project", 1, send, "2025")
+        self.assertEqual(len(posts), 1)
+        self.assertNotIn("@everyone", posts[0])
