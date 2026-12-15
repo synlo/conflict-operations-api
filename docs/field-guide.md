@@ -60,3 +60,25 @@ A real deployment needs three independently verified inputs.
 3. **Role eligibility.** Reconcile the current staff roster. Apply a newer policy only after `active_leases` verifies its target, revision, lifetime and unique identities. An empty roster revokes access. An outage cannot extend an existing grant. Keep an independent expiry clock on the receiver.
 
 For community support, the public page lists only opted-in aliases. Totals are rounded down in USD 10 increments and require five distinct supporters in each period. Treat the payment ledger as private. A supporter badge never authorizes a game role.
+
+## Compare the menus a player actually opens
+
+A station and a truck can each show two rows while one of them repeats a backpack
+and omits the radio. Give each menu its own list of required IDs. Capture the IDs
+after filtering, including duplicates. A separately observed search result can
+be checked the same way.
+
+```python
+from coapi.framework.release import catalog_parity
+
+required = {"station": ["pack", "radio"], "truck": ["radio"]}
+seen = {"station": ["pack", "pack"], "truck": ["radio", "toolkit"]}
+result = catalog_parity(required, seen)
+assert result["issues"]["station"]["missing"] == ["radio"]
+assert result["issues"]["station"]["repeated"] == ["pack"]
+```
+
+IDs are compared without regard to case. Extra items outside the contract are
+ignored. An absent menu is reported as unobserved, while an empty list records
+that the menu opened with no rows. A pass confirms the required entries appeared
+once each. Check transactions and player eligibility separately.

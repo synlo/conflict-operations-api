@@ -42,3 +42,31 @@ def recovery(receipt, installed, previous, ready):
     if ready is False:
         return "review-rollback"
     return "verified" if ready is True else "await-health"
+
+
+def catalog_parity(expected, observed):
+    """Compare required item IDs per interface, keeping optional items out of scope."""
+    def counts(rows):
+        if isinstance(rows, (str, bytes, dict)):
+            raise ValueError("Expected a sequence of item IDs")
+        result = {}
+        for item in rows:
+            if not isinstance(item, str) or not item or item != item.strip():
+                raise ValueError("Invalid item ID")
+            key = item.casefold()
+            result[key] = result.get(key, 0) + 1
+        return result
+
+    if not isinstance(expected, dict) or not expected or not isinstance(observed, dict):
+        raise ValueError("Expected a nonempty catalog contract and observations")
+    issues = {}
+    for name, items in sorted(expected.items()):
+        required = counts(items)
+        if not name or not required or any(n != 1 for n in required.values()):
+            raise ValueError("Each interface requires unique item IDs")
+        actual = counts(observed[name]) if name in observed else {}
+        missing = sorted(required.keys() - actual.keys())
+        repeated = sorted(key for key in required if actual.get(key, 0) > 1)
+        if missing or repeated:
+            issues[name] = dict(observed=name in observed, missing=missing, repeated=repeated)
+    return dict(passed=not issues, checked=len(expected), issues=issues)
