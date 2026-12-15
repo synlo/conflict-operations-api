@@ -4,7 +4,7 @@
 
 When a Workbench preview goes missing after a mod update, the first question is often *have we seen this before?* The Brain stores incident notes, searches them locally and shows which details match the current environment. The framework also checks server configuration, summarizes logs and connects development activity to Discord.
 
-[Play on Everon](https://reforger.armaplatform.com/workshop/214D2C8E8B057F3C) · [Join Discord](https://discord.gg/JhcPQbXdEB) · [Support the project](https://synlo.github.io/conflict-operations-api/#support) · [Operator guide](docs/operations.md) · [Contribute](CONTRIBUTING.md)
+[Play on Everon](https://reforger.armaplatform.com/workshop/214D2C8E8B057F3C) · [Join Discord](https://discord.gg/JhcPQbXdEB) · [Support on Ko-fi](https://ko-fi.com/conflictoperations) · [Operator guide](docs/operations.md) · [Contribute](CONTRIBUTING.md)
 
 [Interactive tour](https://synlo.github.io/conflict-operations-api/) · [Field guide](docs/field-guide.md) · [OpenAPI](docs/openapi.json) · [Discussions](https://github.com/synlo/conflict-operations-api/discussions)
 
@@ -63,6 +63,6 @@ The search returns the recorded note, its time and a compatibility assessment. U
 
 The community edition includes the local Brain and its API, the diagnostic framework, Workbench and server helpers, and a small Discord feed bot. The account-linking and contribution libraries are for integration testing. They require trusted provider connections before use with real players or payments. See [release notes](CHANGELOG.md) and [roadmap](docs/roadmap.md).
 
-Support is voluntary. Choose **Support the Project** in Discord’s Welcome channel or type `/support` for current options. Every player gets the same gameplay access.
+Support is voluntary. Give once or monthly on [Ko-fi](https://ko-fi.com/conflictoperations). Connect Discord on Ko-fi for the optional Supporter role. Type `/support` in Discord for recognition options. Every player gets the same gameplay access.
 
 Free and source-available under the [Conflict Operations Community License](LICENSE). Original project by [synlo](https://github.com/synlo). See [rights and attribution](NOTICE.md) and [security reporting](SECURITY.md).
