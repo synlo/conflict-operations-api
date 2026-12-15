@@ -1,5 +1,9 @@
 # Community roadmap
 
+**0.3.1** · Retry workers independently, recover local snapshots and reconcile GitHub delivery. [Practice on disposable data](operations.md#try-recovery-offline).
+
+**Good first contributions** · Add a synthetic log example, document an installation issue or add a failing test for a missed update. Include the platform, steps and expected result. Remove player identifiers and credentials.
+
 **Available** · Local incident memory, log summaries, server preflight and public activity integration. Version 0.3.0 adds an offline readiness check, private aggregate reporting, and signed identity tests. Version 0.2.0 introduced manifest checks, incident comparison, evidence-bound review plans and package verification. [Try the samples](field-guide.md).
 
 **In qualification** · Authenticated player linking, immediate staff revocation, expiry during an outage and private supporter reconciliation.

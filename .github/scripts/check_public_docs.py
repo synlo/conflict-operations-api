@@ -23,6 +23,8 @@ ARTWORK = {
 }
 
 ALLOWED = {
+    "coapi/community/reliability.py",
+    "tests/test_reliability.py",
     ".github/FUNDING.yml",
     *ARTWORK,
     "coapi/framework/console.py",
