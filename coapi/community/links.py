@@ -8,7 +8,9 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS pending(member TEXT PRIMARY KEY, digest TEXT UNIQUE, game TEXT, expires INTEGER);
 CREATE TABLE IF NOT EXISTS replay(nonce TEXT PRIMARY KEY, expires INTEGER);
 CREATE TABLE IF NOT EXISTS links(member TEXT PRIMARY KEY, game TEXT UNIQUE);
-CREATE TABLE IF NOT EXISTS leases(member TEXT PRIMARY KEY REFERENCES links(member) ON DELETE CASCADE, until INTEGER);
+CREATE TABLE IF NOT EXISTS server_leases(
+    server TEXT NOT NULL, member TEXT REFERENCES links(member) ON DELETE CASCADE,
+    until INTEGER NOT NULL, PRIMARY KEY(server, member));
 CREATE TABLE IF NOT EXISTS revisions(server TEXT PRIMARY KEY, revision INTEGER);
 """
 
@@ -59,14 +61,17 @@ def reconcile(db, server, approved_members, now=None):
     """Supply a fresh authoritative role snapshot, or None if Discord is offline."""
     now = int(time.time()) if now is None else now
     with db:
-        db.execute("DELETE FROM leases WHERE until<=?", (now,))
+        if not isinstance(server, str) or not server.strip() or isinstance(approved_members, (str, bytes)):
+            raise ValueError("SERVER_OR_ROSTER")
+        db.execute("DELETE FROM server_leases WHERE until<=?", (now,))
         if approved_members is not None:
-            db.execute("DELETE FROM leases")
-            db.executemany("INSERT INTO leases SELECT member,? FROM links WHERE member=?",
-                           [(now + 120, member) for member in set(approved_members)])
+            db.execute("DELETE FROM server_leases WHERE server=?", (server,))
+            db.executemany("INSERT INTO server_leases SELECT ?,member,? FROM links WHERE member=?",
+                           [(server, now + 120, member) for member in set(approved_members)])
         rev = db.execute("INSERT INTO revisions VALUES(?,1) ON CONFLICT(server) DO UPDATE "
                          "SET revision=revision+1 RETURNING revision", (server,)).fetchone()[0]
-        rows = db.execute("SELECT game,until FROM links JOIN leases USING(member) ORDER BY game").fetchall()
+        rows = db.execute("SELECT game,until FROM links JOIN server_leases USING(member) "
+                          "WHERE server=? ORDER BY game", (server,)).fetchall()
         if len(rows) > 128:
             raise ValueError("POLICY_CAPACITY")
     return {"schemaVersion": 2, "server": server, "revision": rev, "validUntil": now + 120,

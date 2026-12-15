@@ -65,6 +65,19 @@ class Linking(unittest.TestCase):
         self.msg = dict(code=links.begin(self.db, "a", 100), identity=str(uuid.uuid4()),
                         server="example", issued=105, nonce=secrets.token_hex(16))
 
+    def test_separate_servers_and_unlink(self):
+        self.attest()
+        links.confirm(self.db, "a", links.challenge(self.db, "a", 109), 110)
+        approved = links.reconcile(self.db, "one", ["a"], 115)
+        self.assertEqual(len(approved["leases"]), 1)
+        self.assertFalse(links.reconcile(self.db, "two", None, 116)["leases"])
+        self.assertFalse(links.reconcile(self.db, "two", [], 117)["leases"])
+        self.assertEqual(links.reconcile(self.db, "one", None, 118)["leases"], approved["leases"])
+        with self.assertRaises(ValueError):
+            links.reconcile(self.db, "one", "a", 119)
+        links.unlink(self.db, "a")
+        self.assertFalse(links.reconcile(self.db, "one", None, 120)["leases"])
+
     def attest(self, now=106):
         raw = json.dumps(self.msg).encode()
         sig = hmac.new(self.key, raw, hashlib.sha256).hexdigest()

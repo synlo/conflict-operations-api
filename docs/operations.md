@@ -41,6 +41,6 @@ Use these exact names. Give the bot Manage Roles and put it above just the five 
 
 ## Integration boundaries
 
-The linking library expects a private Discord interaction, a signed assertion from the authoritative game server, and a separate confirmation by the same Discord member. Codes expire in five minutes. Never accept display names or client-supplied UUIDs as proof. Apply only fresh server-bound policy revisions, expire access locally and preserve independent emergency administration. The library does not enable the live game adapter.
+The linking library expects a private Discord interaction, a signed assertion from the authoritative game server, and a separate confirmation by the same Discord member. Codes expire in five minutes. Never accept display names or client-supplied UUIDs as proof. A member may be approved on one server and absent on another. Each server must supply its own staff list. An unavailable list cannot extend a lease. Apply only fresh server-bound policy revisions, expire access locally and preserve independent emergency administration. The library does not enable the live game adapter.
 
 The supporter library accepts the verified payment provider's decoded data field and a separately verified member binding. Use an isolated test database for fixtures. Membership access requires a confirmed paid-through date. Reconcile cancellations and refunds with the payment processor. Keep transaction records private. The dashboard generator outputs aggregate totals and opt-in aliases only.
