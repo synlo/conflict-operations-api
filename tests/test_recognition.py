@@ -30,3 +30,51 @@ class Board(unittest.TestCase):
         for topic in compact.TOPICS.values():
             self.assertTrue(0 < len(topic) < 180)
         self.assertEqual(compact.normal_size("## QUICK HELP"), "**Quick Help**")
+
+    def test_small_cohorts(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        funding.install(db)
+        for i in range(5):
+            db.execute("INSERT INTO credits VALUES(?,?,?,?, '',0,0)",
+                       (str(i), str(i), 1234, "2026-12" if i else "2026-11"))
+        output = recognition.page(db, "2026-12") + funding.summary(funding.report(db, "2026-12"))
+        self.assertIn("USD 60", output)
+        self.assertNotIn("49.36", output)
+        self.assertNotIn("<progress", output)
+        db.execute("UPDATE credits SET refunded=1 WHERE member='0'")
+        self.assertNotIn("USD", recognition.page(db, "2026-12"))
+        self.assertNotIn("USD", funding.summary(funding.report(db, "2026-12")))
+
+    def test_server_evidence(self):
+        import json, hmac, uuid, secrets
+        from coapi.api.proofs import attestation, active_leases
+        key = secrets.token_bytes(32)
+        body = json.dumps(dict(server="sample", verifiedAt=100, identityVerified=True,
+                               revocationVerified=True)).encode()
+        tag = hmac.digest(key, b"coapi/health/v1\0" + body, "sha256").hex()
+        self.assertTrue(attestation(body, tag, key, "sample", 160))
+        for host, instant in [("other", 100), ("sample", 161), ("sample", 99)]:
+            with self.assertRaises(ValueError):
+                attestation(body, tag, key, host, instant)
+        with self.assertRaises(ValueError):
+            attestation(body + b" ", tag, key, "sample", 100)
+        ident = str(uuid.uuid4())
+        row = dict(identity=ident, expires=180)
+        policy = dict(schemaVersion=2, server="sample", revision=2, validUntil=200, leases=[row])
+        self.assertEqual(active_leases(policy, "sample", 1, 100), {ident: 180})
+        for change in [dict(revision=1), dict(leases=[row, row]), dict(server="other"),
+                       dict(validUntil=230), dict(leases=[dict(row, expires=100)])]:
+            with self.assertRaises(ValueError):
+                active_leases(dict(policy, **change), "sample", 1, 100)
+
+    def test_workflow_notices(self):
+        from coapi.community.activity import render
+        def event(value):
+            data = dict(id=value, run_number=3, run_attempt=2, conclusion="success", name="@everyone")
+            return render(dict(repo=dict(id=9, name="example/project"), public=True,
+                               type="WorkflowRun", payload=data), "example/project", 9)
+        self.assertIn("Run #3 (attempt 2) passed", event(321))
+        self.assertNotIn("@", event(321))
+        for invalid in (True, -1, "7", 10**18, None):
+            self.assertIsNone(event(invalid))

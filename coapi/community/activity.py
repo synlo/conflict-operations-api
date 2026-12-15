@@ -35,6 +35,12 @@ def validate(meta, repo, number):
         raise ValueError("SOURCE_MISMATCH")
 
 
+def positive(value):
+    if type(value) is int and 0 < value < 10**16:
+        return value
+    return None
+
+
 def render(event, repo, number):
     if event.get("public") is not True or event["repo"]["id"] != number or event["repo"]["name"] != repo:
         raise ValueError("EVENT_MISMATCH")
@@ -48,10 +54,23 @@ def render(event, repo, number):
             return None
         sha = p.get("head", "")
         path = "/commit/" + sha if re.fullmatch("[a-f0-9]{40}", sha) else "/commits/main"
-        label = "The main branch has been updated."
+        count = positive(p.get("distinct_size")) or positive(p.get("size"))
+        label = "New code landed on the main branch."
+        if count:
+            label = "One change landed on the main branch." if count == 1 else f"{count} changes landed on the main branch."
     elif kind == "WorkflowRun":
-        path = "/actions/runs/" + str(int(p["id"]))
-        label = "The project checks " + LABELS.get(p.get("conclusion"), "finished") + "."
+        run = positive(p.get("id"))
+        if not run:
+            return None
+        path = "/actions/runs/" + str(run)
+        index, attempt = positive(p.get("run_number")), positive(p.get("run_attempt"))
+        title = "Run #" + str(index) if index else "The project checks"
+        if attempt and attempt > 1:
+            title += f" (attempt {attempt})"
+        result = {"success": "passed.", "failure": "failed. Open the run for details.",
+                  "cancelled": "was cancelled." if index else "were cancelled.",
+                  "timed_out": "ran out of time.", "skipped": "skipped."}
+        label = title + " " + result.get(p.get("conclusion"), "finished.")
     elif kind == "ReleaseEvent":
         if act != "published" or p.get("release", {}).get("draft"):
             return None
@@ -68,8 +87,15 @@ def render(event, repo, number):
             return None
         if pr and obj.get("merged"):
             act = "merged"
-        n = int(obj.get("number") or p["number"])
-        label = f"#{n} was {LABELS[act]}."
+        n = positive(obj.get("number", p.get("number")))
+        if not n:
+            return None
+        verbs = ({"opened": "is ready for review", "merged": "was merged", "closed": "closed without merging",
+                  "reopened": "is open for review again"} if pr else
+                 {"opened": "was reported", "closed": "was closed", "reopened": "was reopened"})
+        if act not in verbs:
+            return None
+        label = f"#{n} {verbs[act]}."
         path = ("/pull/" if pr else "/issues/") + str(n)
     return f"**{KINDS[kind]}** · {label} [View on GitHub](<https://github.com/{repo}{path}>)"
 

@@ -1,12 +1,17 @@
 """Opt-in support dashboard and private delivery queue."""
 from html import escape
-from .funding import report
+from .funding import report, display_totals
 
 def page(db, month):
     totals = report(db, month)
     names = "".join("<li>" + escape(alias) + "</li>" for alias in totals["recognition"]) or "<li>No public names yet</li>"
     current = " · ".join(map(escape, totals["monthlyNames"])) or "No names shared"
-    amount = totals["monthlyCents"] / 100
+    amount, lifetime = display_totals(totals)
+    goal = totals["goalCents"] / 100
+    progress = "" if amount is None else (
+        f'<strong>At least USD {amount:,} of {goal:,.0f} this month</strong>'
+        f'<progress value="{min(amount,goal)}" max="{goal}" aria-label="Monthly funding goal"></progress>')
+    raised = "" if lifetime is None else f"<br>At least USD {lifetime:,} raised since launch"
     return f"""<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Community support · Conflict Operations</title>
@@ -17,10 +22,9 @@ progress{{width:100%;height:1.25rem;accent-color:#adb171}} li{{padding:.15rem 0}
 </style><main>
 <p>Conflict Operations &nbsp; / &nbsp; {escape(month)} UTC</p>
 <h1>Community support</h1>
-<strong>USD {amount:,.2f} of {totals['goalCents']/100:,.2f} this month</strong>
-<progress value="{min(amount,100)}" max="100" aria-label="Monthly funding goal"></progress>
-<p>{totals['monthlySupporters']} supporters this month · {totals['supporters']} overall<br>
-USD {totals['lifetimeCents']/100:,.2f} raised since launch</p>
+{progress}
+<p>{totals['monthlySupporters']} supporters this month · {totals['supporters']} overall{raised}</p>
+<p>Totals are rounded down and shown only for groups of five or more.</p>
 <p>Voluntary contributions help cover hosting, maintenance and development. Everyone gets the same gameplay access.</p>
 <h2>This month</h2><p>{current}</p>
 <h2>By months supported</h2><ol>{names}</ol>

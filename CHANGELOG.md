@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.3.0 · Community operations
+
+- Run `python -m coapi status` to check the local environment without contacting a server.
+- Verify expiring server evidence, reject duplicate claims and check role removal with synthetic identities.
+- Read issue, pull request and workflow updates in plain English. Unreviewed payload text stays out of chat.
+- Keep supporter names opt-in. Monthly and overall totals appear separately in rounded groups of five or more contributors.
+
 ## 0.2.0 · Operator tools
 
 - Inspect provider graphs, detect catalog conflicts and compare two manifests.

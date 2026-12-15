@@ -23,6 +23,7 @@ ARTWORK = {
 }
 
 ALLOWED = {
+    ".github/FUNDING.yml",
     *ARTWORK,
     "coapi/framework/console.py",
     "coapi/framework/investigation.py",

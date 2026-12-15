@@ -36,7 +36,7 @@ def main():
     parser = argparse.ArgumentParser(prog="python -m coapi")
     parser.add_argument("--state", type=Path, default=Path.home() / ".coapi-community")
     sub = parser.add_subparsers(dest="action", required=True)
-    for command in ("init", "demo", "serve"):
+    for command in ("init", "demo", "serve", "status"):
         sub.add_parser(command)
     add = sub.add_parser("record")
     add.add_argument("signature")
@@ -47,6 +47,19 @@ def main():
     from .framework import console
     console.register(sub)
     args = parser.parse_args()
+    if args.action == "status":
+        import sqlite3
+        from . import __version__
+        with sqlite3.connect(":memory:") as check:
+            try:
+                check.execute("CREATE VIRTUAL TABLE probe USING fts5(text)")
+                ready = sqlite3.sqlite_version_info >= (3, 35)
+            except sqlite3.OperationalError:
+                ready = False
+        print(json.dumps(dict(version=__version__, localReady=ready,
+                              stateDirectory=args.state.is_dir(), networkChecked=False,
+                              playerLinking="adapter required", payments="adapter required"), sort_keys=True))
+        return 0 if ready else 1
     if args.action in console.COMMANDS:
         return console.run(args)
     if args.action == "demo":

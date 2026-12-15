@@ -33,8 +33,8 @@ Compare sessions that cover the same actions and duration. Review the first matc
 
 ```sh
 revision=$(git rev-parse HEAD)
-python -m coapi stamp build.zip 0.2.0 "$revision" > receipt.json
-python -m coapi verify downloaded.zip receipt.json 0.2.0 "$revision"
+python -m coapi stamp build.zip 0.3.0 "$revision" > receipt.json
+python -m coapi verify downloaded.zip receipt.json 0.3.0 "$revision"
 ```
 
 These shell examples expect an existing build and its independently retrieved copy. Use a clean checkout and keep the original receipt in a trusted location. The hash detects changes to the bytes. It cannot identify who published a file. If verification fails, keep the previous deployment active and resolve the mismatch first.
@@ -48,3 +48,15 @@ Record a short, redacted observation with `python -m coapi record`. Include the 
 ## Trust boundaries
 
 Keep identity proofs, support tickets, raw logs and donation records off public surfaces. Expire staff leases when membership cannot be refreshed. Access should end on unlink, revocation or expiry. Separate notification and donor roles from game permissions. The integration libraries require an authenticated game adapter and a verified payment provider before live use.
+
+## Test a player link offline
+
+Run `python -m unittest discover -s tests -p "test_community.py"` in a source checkout. The test creates an in-memory database, signs a sample identity, confirms the link from the same member, then exercises role loss and an outage. No Discord, payment or game account is used.
+
+A real deployment needs three independently verified inputs.
+
+1. **Discord identity.** Issue a private, short-lived challenge to the member. The same member must confirm it. Never accept an account ID typed into chat.
+2. **Game identity.** The authoritative server signs its authenticated player ID, challenge, timestamp and random nonce. Bind the key to one server. A separate short-lived health receipt covers the identity and revocation checks. Accept it with `coapi.api.proofs.attestation` only on an authenticated transport.
+3. **Role eligibility.** Reconcile the current staff roster. Apply a newer policy only after `active_leases` verifies its target, revision, lifetime and unique identities. An empty roster revokes access. An outage cannot extend an existing grant. Keep an independent expiry clock on the receiver.
+
+For community support, the public page lists only opted-in aliases. Totals are rounded down in USD 10 increments and require five distinct supporters in each period. Treat the payment ledger as private. A supporter badge never authorizes a game role.

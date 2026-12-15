@@ -104,8 +104,22 @@ def report(db, month):
                 recognition=[x[0] for x in lifetime])
 
 
+def display_totals(row):
+    """Do not publish receipts or amounts that describe a small cohort."""
+    def amount(key, count):
+        if row[count] < 5:
+            return None
+        return row[key] // 1000 * 10
+
+    return amount("monthlyCents", "monthlySupporters"), amount("lifetimeCents", "supporters")
+
+
 def summary(report):
-    active = min(10, report["monthlyCents"] * 10 // report["goalCents"])
-    return (f"**Community support**\nMonthly goal · **\u0024{report['monthlyCents']/100:,.2f} / \u0024100**\n"
-            + "\x60" + "█" * active + "░" * (10 - active) + "\x60"
-            + f"\n{report['monthlySupporters']} supporters this month · \u0024{report['lifetimeCents']/100:,.2f} raised overall")
+    current, total = display_totals(report)
+    lines = ["**Community support**", f"{report['monthlySupporters']} supporters this month"]
+    if current is not None:
+        lines.append(f"At least USD {current:,} toward the monthly goal of USD {report['goalCents']/100:,.0f}")
+    if total is not None:
+        lines.append(f"At least USD {total:,} raised overall")
+    lines.append("Totals are rounded down and shown only for groups of five or more.")
+    return "\n".join(lines)

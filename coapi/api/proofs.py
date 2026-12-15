@@ -33,3 +33,41 @@ def signed_claim(db, body, mac, key, expected_server, now=None):
         ).rowcount
         if changed != 1:
             raise ValueError("EXPIRED_OR_USED")
+
+
+def attestation(body, mac, key, server, now):
+    """Verify a short-lived qualification from the trusted server adapter."""
+    if not isinstance(key, bytes) or len(key) < 32 or not isinstance(body, bytes) or len(body) > 1024:
+        raise ValueError("HEALTH_AUTH")
+    digest = hmac.new(key, b"coapi/health/v1\0" + body, hashlib.sha256).hexdigest()
+    if not isinstance(mac, str) or not mac.isascii() or not hmac.compare_digest(digest, mac):
+        raise ValueError("HEALTH_AUTH")
+    msg = json.loads(body)
+    fields = {"server", "verifiedAt", "identityVerified", "revocationVerified"}
+    if not isinstance(msg, dict) or set(msg) != fields or not server or msg["server"] != server:
+        raise ValueError("HEALTH_TARGET")
+    if (type(msg["verifiedAt"]) is not int or not 0 <= now - msg["verifiedAt"] <= 60
+            or msg["identityVerified"] is not True or msg["revocationVerified"] is not True):
+        raise ValueError("HEALTH_STALE")
+    return msg
+
+
+def active_leases(policy, server, previous_revision, now):
+    """Validate a newly received policy. Persist its revision before applying it."""
+    if (not isinstance(policy, dict) or not server or policy.get("server") != server
+            or policy.get("schemaVersion") != 2 or type(policy.get("revision")) is not int
+            or not policy["revision"] > previous_revision or type(policy.get("validUntil")) is not int
+            or not now < policy["validUntil"] <= now + 120 or not isinstance(policy.get("leases"), list)
+            or len(policy["leases"]) > 128):
+        raise ValueError("INVALID_POLICY")
+    result = {}
+    for lease in policy["leases"]:
+        if not isinstance(lease, dict) or set(lease) != {"identity", "expires"}:
+            raise ValueError("INVALID_LEASE")
+        ident, expiry = lease["identity"], lease["expires"]
+        if (not isinstance(ident, str) or ident in result or type(expiry) is not int
+                or not now < expiry <= policy["validUntil"] or not uuid.UUID(ident).int
+                or str(uuid.UUID(ident)) != ident):
+            raise ValueError("INVALID_LEASE")
+        result[ident] = expiry
+    return result
