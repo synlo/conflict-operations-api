@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.3.1 · Reliable community updates
+
+- Recover a previous status snapshot after a partial write. Retry independent tasks with a capped delay.
+- Track GitHub events across pages, notice missing history and group successful checks.
+- Retry a confirmed unsent update. Keep an ambiguous delivery reserved until a moderator or adapter can check Discord.
+- Added an offline recovery exercise and an operator checklist for small servers.
+
 ## 0.3.0 · Community operations
 
 - Run `python -m coapi status` to check the local environment without contacting a server.

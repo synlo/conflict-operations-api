@@ -1,5 +1,50 @@
 # Operator guide
 
+## How an update travels
+
+```mermaid
+flowchart LR
+  A[Workbench logs] --> B[Local incident store]
+  B --> C[Operator review]
+  D[Public GitHub events] --> E[Validate repository and group updates]
+  E --> F[Reserve in SQLite]
+  F --> G[Send to Discord]
+  G --> H[Verify message and mark delivered]
+  G --> I[Hold uncertain delivery for review]
+```
+
+Keep private incidents local. The public activity formatter accepts only events for the expected public repository and renders a small set of fields. A community host supplies the scheduler, credentials and Discord transport.
+
+## Try recovery offline
+
+Run this example in Python 3.11 or later from the repository root. It creates a temporary status file, simulates an interrupted write and recovers the previous valid snapshot.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from coapi.community.reliability import load_state, persist
+
+with TemporaryDirectory() as folder:
+    path = Path(folder) / "health.json"
+    persist(path, {"last_success": 10})
+    persist(path, {"last_success": 20})
+    path.write_bytes(b"{")
+    assert load_state(path) == {"last_success": 10}
+```
+
+## Run a small community
+
+Start with one Linux host, a dedicated unprivileged account and a private directory for SQLite and snapshots. Use one writer per store. Configure your service manager to retry failed starts with a delay. Schedule encrypted backups outside that machine and test a restore before deleting any source. Track successful work separately from a process heartbeat.
+
+| Symptom | First check | Recovery |
+| --- | --- | --- |
+| Connected bot, old post | Compare the worker's last success with the gateway timestamp | Restart only the failed worker and confirm the message ID |
+| GitHub history gap | Compare the saved cursor with public releases and workflow runs | Review omissions before acknowledging a new baseline |
+| Delivery state reserved | Search the destination for the original body and send time | Reconcile the existing message before resending |
+| Expired role evidence | Fetch membership directly from Discord | Withhold recognition until verification succeeds |
+
+The activity adapter can signal `Unsent` only when it knows that Discord created no message. A timeout after sending leaves the reservation in place. Supply a mutable `progress` mapping to `snapshot` and persist its cursors only after delivery. Inspect `gaps` before claiming complete coverage.
+
 Install from the project root with `python -m pip install .`. The local tools also run directly from the checkout. Use an isolated environment and keep the default data directory private. The default location is `~/.coapi-community`. Override it with `python -m coapi --state PATH init`.
 
 ## Local API

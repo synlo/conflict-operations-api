@@ -2,6 +2,8 @@
 
 # Conflict Operations Framework
 
+**New in 0.3.1** · [Run the offline recovery exercise](docs/operations.md#try-recovery-offline) or [trace an update from GitHub to Discord](docs/operations.md#how-an-update-travels).
+
 When a Workbench preview goes missing after a mod update, the first question is often *have we seen this before?* The Brain stores incident notes, searches them locally and shows which details match the current environment. The framework also checks server configuration, summarizes logs and connects development activity to Discord.
 
 [Play on Everon](https://reforger.armaplatform.com/workshop/214D2C8E8B057F3C) · [Join Discord](https://discord.gg/JhcPQbXdEB) · [Support on Ko-fi](https://ko-fi.com/conflictoperations) · [Operator guide](docs/operations.md) · [Contribute](CONTRIBUTING.md)
