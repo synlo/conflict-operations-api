@@ -27,6 +27,18 @@ Install the optional integration with `python -m pip install ".[discord]"`. Crea
 
 Supply `CO_BOT_TOKEN` privately, then configure `CO_GUILD`, `CO_ACTIVITY_CHANNEL`, `CO_RELEASE_CHANNEL`, `CO_REPOSITORY` (owner/name) and `CO_REPOSITORY_ID` (numeric ID). Run `python -m coapi.community.bot`. The bot checks the public repository and completed checks every six minutes. It starts with new events. Public event feeds can be delayed or incomplete during high activity. Uncertain deliveries remain reserved for operator review. Reconcile the destination before resending.
 
+### Optional notifications
+
+Set `CO_ALERT_CHANNEL` to the numeric ID of the roles channel. Set `CO_ALERT_ROLES` to five comma-separated role IDs in this order.
+
+1. Event Notifications
+2. Server Updates
+3. Development Updates
+4. Playtest Notifications
+5. Community Announcements
+
+Use these exact names. Give the bot Manage Roles and put it above just the five alert roles. Keep the five roles free of permissions and channel overrides. Members run `/alerts` in the roles channel to toggle their own preferences privately. Leaving both settings unset disables this command.
+
 ## Integration boundaries
 
 The linking library expects a private Discord interaction, a signed assertion from the authoritative game server, and a separate confirmation by the same Discord member. Codes expire in five minutes. Never accept display names or client-supplied UUIDs as proof. Apply only fresh server-bound policy revisions, expire access locally and preserve independent emergency administration. The library does not enable the live game adapter.

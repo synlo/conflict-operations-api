@@ -1,10 +1,8 @@
 """Public event formatting. Never relay arbitrary commit text or user-provided URLs."""
-import asyncio
 import hashlib
 import hmac
 import json
 import re
-import sqlite3
 from urllib.request import Request, urlopen
 
 KINDS = {
@@ -57,7 +55,12 @@ def render(event, repo, number):
     elif kind == "ReleaseEvent":
         if act != "published" or p.get("release", {}).get("draft"):
             return None
+        release = p.get("release", {})
+        tag = release.get("tag_name", "")
         path, label = "/releases", "Read the change list and upgrade instructions."
+        if re.fullmatch(r"v?[0-9]+(?:[.][0-9]+){1,3}(?:-[a-z0-9.-]+)?", tag) and len(tag) <= 40:
+            path = "/releases/tag/" + tag
+            label = f"{tag} is available " + ("as a preview." if release.get("prerelease") else "now.")
     else:
         pr = kind == "PullRequestEvent"
         obj = p.get("pull_request" if pr else "issue", {})
@@ -82,6 +85,13 @@ def snapshot(repo, number):
             return json.loads(r.read(5000000))
     validate(get(""), repo, number)
     events = get("/events?per_page=60")
+    # The events API can lag behind releases. Use the same delivery key on both paths.
+    for release in get("/releases?per_page=10"):
+        if release.get("draft") is not False or not release.get("published_at"):
+            continue
+        events.append(dict(type="ReleaseEvent", id=f"release-{release['id']}",
+                           created_at=release["published_at"], public=True, repo=dict(id=number, name=repo),
+                           payload=dict(action="published", release=release)))
     for job in get("/actions/runs?status=completed&per_page=30")["workflow_runs"]:
         if job.get("repository", {}).get("id") != number or job["repository"].get("private") is not False:
             continue
@@ -95,14 +105,22 @@ def snapshot(repo, number):
 async def deliver(db, events, repo, number, send, since):
     """Reserve delivery before external I/O. Hold uncertain sends for reconciliation."""
     db.execute("CREATE TABLE IF NOT EXISTS activity(source INTEGER,event TEXT,state TEXT,PRIMARY KEY(source,event))")
-    queue = []
+    queue, seen = [], set()
     for event in events:
         if event["created_at"] < since:
             continue
         text = render(event, repo, number)
-        if not text or db.execute("SELECT 1 FROM activity WHERE source=? AND event=?", (number, event["id"])).fetchone():
+        if not text:
             continue
-        queue.append((event["id"], event["type"], text))
+        uid = str(event["id"])
+        if event["type"] == "ReleaseEvent":
+            release = event["payload"].get("release", {})
+            if release.get("id") is not None:
+                uid = f"release-{int(release['id'])}"
+        if uid in seen or db.execute("SELECT 1 FROM activity WHERE source=? AND event=?", (number, uid)).fetchone():
+            continue
+        seen.add(uid)
+        queue.append((uid, event["type"], text))
     for key in ("releases", "github-activity"):
         batch = [x for x in queue if (x[1] == "ReleaseEvent") == (key == "releases")]
         for offset in range(0, len(batch), 5):

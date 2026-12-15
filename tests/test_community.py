@@ -148,3 +148,31 @@ class Feed(unittest.IsolatedAsyncioTestCase):
             await activity.deliver(db, [event], "example/project", 1, send, "2025")
         self.assertEqual(len(posts), 1)
         self.assertNotIn("@everyone", posts[0])
+
+    async def test_release_overlap_and_uncertain_send(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        event = dict(id="external", type="ReleaseEvent", created_at="2030", public=True,
+                     repo=dict(name="example/project", id=1), payload=dict(action="published",
+                     release=dict(id=7, tag_name="v0.1.0", prerelease=True, draft=False)))
+        posts = []
+
+        async def send(channel, body):
+            posts.append((channel, body))
+
+        await activity.deliver(db, [event, dict(event, id="release-7"), event], "example/project", 1, send, "2025")
+        await activity.deliver(db, [event], "example/project", 1, send, "2025")
+        self.assertEqual(len(posts), 1)
+        self.assertEqual(posts[0][0], "releases")
+        self.assertIn("v0.1.0 is available as a preview.", posts[0][1])
+        self.assertIn("/releases/tag/v0.1.0", posts[0][1])
+
+        async def uncertain(channel, body):
+            raise TimeoutError()
+
+        event["payload"]["release"]["id"] = 9
+        with self.assertRaises(TimeoutError):
+            await activity.deliver(db, [event], "example/project", 1, uncertain, "2025")
+        await activity.deliver(db, [event], "example/project", 1, send, "2025")
+        self.assertEqual(len(posts), 1)
+        self.assertEqual(db.execute("SELECT state FROM activity WHERE event='release-9'").fetchone(), ("reserved",))

@@ -8,6 +8,7 @@ from pathlib import Path
 import discord
 from discord import app_commands
 from .activity import snapshot, deliver
+from .alerts import Alerts
 
 NONE = discord.AllowedMentions.none()
 
@@ -40,6 +41,27 @@ def main():
             await interaction.followup.send("Source temporarily unavailable.", ephemeral=True)
             return
         await interaction.followup.send(f"<https://github.com/{repo}>", ephemeral=True)
+
+    alerts_channel = os.getenv("CO_ALERT_CHANNEL")
+    alerts_roles = os.getenv("CO_ALERT_ROLES")
+    if bool(alerts_channel) != bool(alerts_roles):
+        raise ValueError("Configure both alert channel and alert roles")
+    if alerts_channel:
+        channel_id = int(alerts_channel)
+        role_ids = tuple(int(x) for x in alerts_roles.split(","))
+        if len(set(role_ids)) != 5 or len(role_ids) != 5 or min(role_ids) <= 0:
+            raise ValueError("Five distinct alert roles required")
+
+        @tree.command(name="alerts", description="Manage your notifications", guild=target)
+        async def alerts(interaction: discord.Interaction):
+            if interaction.guild_id != guild_id:
+                return
+            if interaction.channel_id != channel_id:
+                await interaction.response.send_message(f"Choose notifications in <#{channel_id}>.", ephemeral=True)
+                return
+            await interaction.response.send_message(
+                "**Choose your notifications**\nSelect an alert again to turn it off.",
+                view=Alerts(guild_id, channel_id, role_ids), ephemeral=True)
 
     async def publish(key, body):
         room = client.get_channel(destinations[key])
