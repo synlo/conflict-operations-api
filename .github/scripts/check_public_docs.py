@@ -29,6 +29,7 @@ ALLOWED = {
     "coapi/community/reliability.py",
     "tests/test_reliability.py",
     ".github/FUNDING.yml",
+    ".github/dependabot.yml",
     *ARTWORK,
     "coapi/framework/console.py",
     "coapi/framework/investigation.py",
