@@ -44,3 +44,22 @@ class CatalogChecks(TestCase):
         for items in ([], ["a", "A"], "A", [None], [" "]):
             with self.assertRaises(ValueError):
                 catalog_parity({"base": items}, {})
+
+
+class ReplicationTests(TestCase):
+    def test_both_sides_must_agree(self):
+        from coapi.framework.release import replicated_action
+        common = dict(build="b", run="r", connected=True)
+        server = dict(**common, accepted=True, active=True)
+        client = dict(**common, shown=True, enabled=True, replicated=True)
+        check = lambda s, c: replicated_action(s, c, expected_build="b")
+        self.assertEqual(check(server, client), "verified")
+        for key, result in (("build", "different-build"), ("run", "different-run"),
+                            ("connected", "check-connection"), ("shown", "check-visibility"),
+                            ("enabled", "check-availability"), ("replicated", "check-replication")):
+            with self.subTest(key=key):
+                self.assertEqual(check(server, dict(client, **{key: None})), result)
+        self.assertEqual(check(dict(server, accepted=False), client), "check-request")
+        self.assertEqual(check(dict(server, active=1), client), "check-activation")
+        with self.assertRaises(ValueError):
+            replicated_action(server, client, expected_build="")

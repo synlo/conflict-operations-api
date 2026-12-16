@@ -70,3 +70,26 @@ def catalog_parity(expected, observed):
         if missing or repeated:
             issues[name] = dict(observed=name in observed, missing=missing, repeated=repeated)
     return dict(passed=not issues, checked=len(expected), issues=issues)
+
+
+def replicated_action(server, client, *, expected_build):
+    """Check that a visible action worked on both peers in the same private run."""
+    if not expected_build or not isinstance(expected_build, str):
+        raise ValueError("A build identifier is required")
+    if any(record.get("build") != expected_build for record in (server, client)):
+        return "different-build"
+    if not server.get("run") or server["run"] != client.get("run"):
+        return "different-run"
+    if any(record.get("connected") is not True for record in (server, client)):
+        return "check-connection"
+    if client.get("shown") is not True:
+        return "check-visibility"
+    if client.get("enabled") is not True:
+        return "check-availability"
+    if server.get("accepted") is not True:
+        return "check-request"
+    if client.get("replicated") is not True:
+        return "check-replication"
+    if server.get("active") is not True:
+        return "check-activation"
+    return "verified"
