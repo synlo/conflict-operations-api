@@ -1,5 +1,7 @@
 # Community roadmap
 
+**0.5.0** · [Compare connection quality by city](network.md).
+
 **0.4.0** · [Recover missed updates](synchronization.md), inspect service freshness and verify repository identity. [Practice on disposable data](operations.md#try-recovery-offline).
 
 **Good first contributions** · Add a synthetic log example, document an installation issue or add a failing test for a missed update. Include the platform, steps and expected result. Remove player identifiers and credentials.

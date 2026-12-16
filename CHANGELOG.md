@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.5.0 · Regional network comparisons
+
+- Compare two hosting locations from the same cities over seven days.
+- Flag missing coverage and local regressions even when the regional median improves.
+- Track sustained increases and recovery without treating a missed reading as success.
+
 ## 0.4.0 · Synchronization and recovery
 
 - Track the last confirmed position for each GitHub feed during interruptions. Recover observable pull request changes from the source.
