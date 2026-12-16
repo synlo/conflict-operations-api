@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Conflict Operations Brain",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "description": "Local advisory service. JSON requests have a 2 MiB limit. The Python validators enforce the nested case, benchmark and evidence contracts. Keep query and import credentials separate."
   },
   "servers": [

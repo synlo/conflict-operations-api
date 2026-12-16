@@ -23,6 +23,9 @@ ARTWORK = {
 }
 
 ALLOWED = {
+    "coapi/framework/network.py",
+    "tests/test_network.py",
+    "docs/network.md",
     "coapi/framework/sync.py",
     "tests/test_synchronization.py",
     "docs/synchronization.md",
