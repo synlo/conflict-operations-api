@@ -23,6 +23,9 @@ ARTWORK = {
 }
 
 ALLOWED = {
+    "coapi/framework/sync.py",
+    "tests/test_synchronization.py",
+    "docs/synchronization.md",
     "coapi/community/reliability.py",
     "tests/test_reliability.py",
     ".github/FUNDING.yml",

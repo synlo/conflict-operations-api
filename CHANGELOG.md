@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.4.0 · Synchronization and recovery
+
+- Track the last confirmed position for each GitHub feed during interruptions. Recover observable pull request changes from the source.
+- Distinguish stale evidence, offline services and unknown state. Reject replaced repositories and abbreviated release identifiers.
+- Check catalog parity and replicated actions against observations from the same build.
+- Added an offline recovery walkthrough and release consistency tests. Existing incident databases remain compatible.
+
 ## 0.3.1 · Reliable community updates
 
 - Recover a previous status snapshot after a partial write. Retry independent tasks with a capped delay.

@@ -178,6 +178,24 @@ def snapshot(repo, number, cursors=None, progress=None):
                 progress.setdefault('gaps', []).append(label)
         return rows
     events = pages("events", "/events")
+    # The events endpoint retains a bounded window. Restore observable PR transitions
+    # from source records, without claiming a missing events cursor has recovered.
+    if progress and "events" in progress.get("gaps", []) and progress.get("after"):
+        from datetime import datetime, timezone
+        lower = datetime.fromtimestamp(progress["after"], timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        for page in range(1, 4):
+            pulls = get("/pulls?state=all&sort=updated&direction=desc&per_page=100&page=" + str(page))
+            for pr in pulls:
+                if pr.get("base", {}).get("repo", {}).get("id") != number:
+                    continue
+                for action, stamp in (("opened", pr.get("created_at")), ("closed", pr.get("closed_at"))):
+                    if stamp and stamp > lower:
+                        events.append(dict(type="PullRequestEvent", id=f"pr-recovery-{pr['number']}-{action}-{stamp}",
+                            public=True, repo=dict(id=number, name=repo), created_at=stamp,
+                            payload=dict(action=action, number=pr["number"], pull_request=dict(
+                                number=pr["number"], merged=bool(action=="closed" and pr.get("merged_at"))))))
+            if len(pulls)<100 or pulls[-1]["updated_at"]<lower:
+                break
     # The events API can lag behind releases. Use the same delivery key on both paths.
     for release in pages("releases", "/releases"):
         if release.get("draft") is not False or not release.get("published_at"):
@@ -207,6 +225,18 @@ async def deliver(db, events, repo, number, send, since):
         if not text:
             continue
         uid = str(event["id"])
+        if event["type"] == "PullRequestEvent":
+            payload = event["payload"]
+            item = payload.get("pull_request", {})
+            n = positive(item.get("number", payload.get("number")))
+            act = payload.get("action")
+            if act == "merged":
+                act = "closed"
+            if n and act in ("opened", "closed", "reopened"):
+                canonical = f"pr-{n}-{act}-{event['created_at']}"
+                if db.execute("SELECT 1 FROM activity WHERE source=? AND event=?", (number, uid)).fetchone():
+                    continue
+                uid = canonical
         if event["type"] == "ReleaseEvent":
             release = event["payload"].get("release", {})
             if release.get("id") is not None:
