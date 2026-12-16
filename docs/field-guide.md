@@ -82,3 +82,22 @@ IDs are compared without regard to case. Extra items outside the contract are
 ignored. An absent menu is reported as unobserved, while an empty list records
 that the menu opened with no rows. A pass confirms the required entries appeared
 once each. Check transactions and player eligibility separately.
+
+### Check the Player's Side of a Shared Action
+
+A server can create a radio even when the Deploy button is disabled. Record the
+prompt before the request, then check that the player sees the change and that
+the server finishes activation. Keep each side of a test tied to one build and
+one run.
+
+```python
+from coapi.framework.release import replicated_action
+
+common = dict(build="preview-3", run="pair-7", connected=True)
+server = dict(**common, accepted=True, active=True)
+client = dict(**common, shown=True, enabled=False, replicated=True)
+assert replicated_action(server, client, expected_build="preview-3") == "check-availability"
+```
+
+A verified result covers the observations supplied. A simulated account still
+needs a separate signed-in check. No player names or account IDs are needed.
