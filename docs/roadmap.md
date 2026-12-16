@@ -1,6 +1,6 @@
 # Community roadmap
 
-**0.3.1** · Retry workers independently, recover local snapshots and reconcile GitHub delivery. [Practice on disposable data](operations.md#try-recovery-offline).
+**0.4.0** · [Recover missed updates](synchronization.md), inspect service freshness and verify repository identity. [Practice on disposable data](operations.md#try-recovery-offline).
 
 **Good first contributions** · Add a synthetic log example, document an installation issue or add a failing test for a missed update. Include the platform, steps and expected result. Remove player identifiers and credentials.
 

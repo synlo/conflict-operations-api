@@ -2,13 +2,19 @@
 
 # Conflict Operations Framework
 
-**New in 0.3.1** · [Run the offline recovery exercise](docs/operations.md#try-recovery-offline) or [trace an update from GitHub to Discord](docs/operations.md#how-an-update-travels).
+[![Community checks](https://github.com/synlo/conflict-operations-api/actions/workflows/public-policy.yml/badge.svg)](https://github.com/synlo/conflict-operations-api/actions/workflows/public-policy.yml) · [Download the latest release](https://github.com/synlo/conflict-operations-api/releases/latest)
+
+**New in 0.4.0** · [Recover a missed GitHub update](docs/synchronization.md) · [Run the offline recovery exercise](docs/operations.md#try-recovery-offline) or [trace an update from GitHub to Discord](docs/operations.md#how-an-update-travels).
 
 When a Workbench preview goes missing after a mod update, the first question is often *have we seen this before?* The Brain stores incident notes, searches them locally and shows which details match the current environment. The framework also checks server configuration, summarizes logs and connects development activity to Discord.
 
 [Play on Everon](https://reforger.armaplatform.com/workshop/214D2C8E8B057F3C) · [Join Discord](https://discord.gg/JhcPQbXdEB) · [Support on Ko-fi](https://ko-fi.com/conflictoperations) · [Operator guide](docs/operations.md) · [Contribute](CONTRIBUTING.md)
 
 [Interactive tour](https://synlo.github.io/conflict-operations-api/) · [Field guide](docs/field-guide.md) · [OpenAPI](docs/openapi.json) · [Discussions](https://github.com/synlo/conflict-operations-api/discussions)
+
+## Install
+
+Download the wheel and SHA256SUMS from the same release. Verify the file checksum, then run `python -m pip install conflict_operations_community-0.4.0-py3-none-any.whl` in a virtual environment. For a source checkout, run `python -m pip install .` instead. The offline tools use the Python standard library.
 
 ## Check your installation
 
@@ -26,6 +32,9 @@ flowchart LR
     D --> E
     E --> F[Local incident notes]
     E --> G[Package receipt]
+  G --> H[Verify release download]
+  I[GitHub activity] --> J[Validate source and recover gaps]
+  J --> K[Discord delivery receipt]
 ```
 
 ## First five minutes
