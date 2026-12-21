@@ -1,6 +1,8 @@
 # Release notes
 
-## Unreleased · Connection windows
+## 0.5.2 · One-code linking and connection windows
+
+- [Issue a private code](coapi/community/links.py) with `begin(..., direct=True)`. [Complete the link](coapi/api/proofs.py) from a verified server claim. The original two-step method remains available for existing integrations. [See the player instructions](releases/2.5.28.md).
 
 - [Group connection failures](coapi/framework/connection_windows.py) by distinct players and separate repeated drops from simultaneous departures. [The tests](tests/test_connection_windows.py) use synthetic events.
 - Pass one boot at a time. Use elapsed seconds, a unique event sequence, and an ephemeral integer alias that survives rejoins. Keep the last 20 minutes of events. Mark missing intervals with `coverage_gap=True`.
