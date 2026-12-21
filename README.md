@@ -2,6 +2,8 @@
 
 # Conflict Operations Framework
 
+**Everon game updates** · [2.5.26 release notes](releases/2.5.26.md) · [Enforce Script and Workbench files](game/everon/README.md) · [Compare server FPS](coapi/framework/frame_compare.py)
+
 [![Community checks](https://github.com/synlo/conflict-operations-api/actions/workflows/public-policy.yml/badge.svg)](https://github.com/synlo/conflict-operations-api/actions/workflows/public-policy.yml) · [Download the latest release](https://github.com/synlo/conflict-operations-api/releases/latest)
 
 **New in 0.5.0** · [Compare regional connection quality](docs/network.md) · [Recover a missed GitHub update](docs/synchronization.md) · [Run the offline recovery exercise](docs/operations.md#try-recovery-offline) or [trace an update from GitHub to Discord](docs/operations.md#how-an-update-travels).
