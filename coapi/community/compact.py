@@ -4,7 +4,7 @@ import re
 TOPICS={
  'welcome':'New to Everon? Find the server, join a faction and get into your first match.',
  'roles':'Choose which community updates you want to receive. Select an alert again to turn it off.',
- 'account-linking':'Player linking is in testing. Check /link for availability. Never post a verification code in chat.',
+ 'account-linking':'Use /link privately. Enter your own code once in game. Check /link-status for availability. Never post codes in chat.',
  'github':'Community source, installation guides and contribution instructions will be available here when published.',
  'github-activity':'Follow changes to the public framework, issue resolutions and automated checks.',
  'releases':'Published framework versions, upgrade instructions and release notes.',
