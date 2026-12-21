@@ -4,6 +4,38 @@ from coapi.community import funding, recognition, compact
 
 
 class Board(unittest.TestCase):
+    def test_scoped_amounts(self):
+        import json
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        funding.install(db)
+        def receive(ref, public, amount):
+            data = dict(verification_token="v"*32, amount=amount, type="Donation",
+                        currency="USD", timestamp="2026-01-01T00:00:00Z",
+                        kofi_transaction_id=ref, is_public=public)
+            return funding.receive(db,json.dumps(data),"v"*32,"member",1800000000)
+        receive("first", True, "12.34")
+        receive("second", False, "40.00")
+        funding.recognize(db,"member","Pilot")
+        self.assertNotIn("12.34",recognition.page(db,"2026-01"))
+        funding.visibility(db,"member","Pilot",amounts=True)
+        self.assertIn("12.34",recognition.page(db,"2026-01"))
+        self.assertNotIn("52.34",recognition.page(db,"2026-01"))
+        self.assertNotIn("Pilot",recognition.queue(db,1800000300)[1])
+        funding.visibility(db,"member","Pilot",amounts=True,mentions=True)
+        receive("third",True,"1")
+        self.assertIn("Pilot",recognition.queue(db,1800000300)[1])
+        funding.settle(db,"third",refunded=True)
+        self.assertEqual(funding.shared_amounts(db),{"Pilot":1234})
+        funding.recognize(db,"member","Crew")
+        with self.assertRaises(ValueError):
+            funding.visibility(db,"member","Pilot",amounts=True)
+        self.assertFalse(funding.shared_amounts(db))
+        funding.visibility(db,"member","Crew",amounts=True)
+        self.assertFalse(receive("first",False,"12.34"))
+        self.assertFalse(receive("first",True,"12.34"))
+        self.assertFalse(funding.shared_amounts(db))
+
     def test_private(self):
         db = sqlite3.connect(":memory:")
         self.addCleanup(db.close)

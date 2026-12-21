@@ -1,10 +1,15 @@
 """Opt-in support dashboard and private delivery queue."""
 from html import escape
-from .funding import report, display_totals
+from .funding import report, display_totals, shared_amounts
 
 def page(db, month):
     totals = report(db, month)
-    names = "".join("<li>" + escape(alias) + "</li>" for alias in totals["recognition"]) or "<li>No public names yet</li>"
+    amounts = shared_amounts(db)
+    def line(alias):
+        cents = amounts.get(alias)
+        detail = f" · USD {cents//100:,}.{cents%100:02d}" if cents else ""
+        return "<li>" + escape(alias) + detail + "</li>"
+    names = "".join(map(line, totals["recognition"])) or "<li>No public names yet</li>"
     current = " · ".join(map(escape, totals["monthlyNames"])) or "No names shared"
     amount, lifetime = display_totals(totals)
     goal = totals["goalCents"] / 100
@@ -28,7 +33,7 @@ progress{{width:100%;height:1.25rem;accent-color:#adb171}} li{{padding:.15rem 0}
 <p>Voluntary contributions help cover hosting, maintenance and development. Everyone gets the same gameplay access.</p>
 <h2>This month</h2><p>{current}</p>
 <h2>By months supported</h2><ol>{names}</ol>
-<p>Only people who choose recognition appear here. Individual amounts stay private.</p>
+<p>Only supporters who opt in appear here. Sharing an amount is optional and covers public contributions only.</p>
 </main></html>"""
 
 
@@ -37,8 +42,11 @@ def queue(db, now):
     db.execute("CREATE TABLE IF NOT EXISTS batches(id INTEGER PRIMARY KEY,refs TEXT UNIQUE,state TEXT)")
     with db:
         db.execute("BEGIN IMMEDIATE")
-        rows = db.execute("SELECT thanks.ref,alias FROM thanks JOIN credits USING(ref) LEFT JOIN recognition "
-                          "USING(member) WHERE refunded=0 AND due<=? ORDER BY due,ref LIMIT 20", (now,)).fetchall()
+        rows = db.execute("SELECT t.ref,CASE WHEN v.mentions=1 AND p.ref IS NOT NULL THEN r.alias END "
+                          "FROM thanks t JOIN credits c ON c.ref=t.ref LEFT JOIN public_support p ON p.ref=t.ref "
+                          "LEFT JOIN recognition r ON r.member=c.member LEFT JOIN recognition_choices v "
+                          "ON v.member=r.member AND v.alias=r.alias COLLATE BINARY "
+                          "WHERE c.refunded=0 AND t.due<=? ORDER BY t.due,t.ref LIMIT 20", (now,)).fetchall()
         if not rows:
             return None
         key = db.execute("INSERT INTO batches(refs,state) VALUES(?,'reserved')",
