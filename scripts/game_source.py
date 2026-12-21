@@ -14,6 +14,10 @@ def build(version, dest, revision="HEAD"):
                "game/everon/COExample_Balance.c", "game/everon/COExample_Checks.c",
                "coapi/framework/frame_compare.py", "examples/frame-blocks.json",
                "tests/test_frame_compare.py", f"releases/{version}.md", "releases/2.5.25.md"]
+    if version == "2.5.27":
+        tracked.extend(["game/everon/COExample_Duty.c", "game/everon/COExample_FrameWindow.c",
+                        "releases/2.5.26.md", "examples/frame_windows.py",
+                        "tests/test_frame_windows.py"])
     commit = subprocess.check_output(["git", "rev-parse", "--verify", revision + "^{commit}"]).decode().strip()
     files = {name: subprocess.check_output(["git", "show", commit + ":" + name]) for name in sorted(set(tracked))}
     if not files[f"releases/{version}.md"].startswith(("# Everon " + version + "\n").encode()):
