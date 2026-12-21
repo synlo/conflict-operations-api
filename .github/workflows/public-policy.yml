@@ -31,15 +31,17 @@ jobs:
           python3 -B -m coapi.framework.frame_compare examples/frame-blocks.json
       - name: Check the candidate examples independently
         run: |
-          python3 -B scripts/game_source.py 2.5.27 "$RUNNER_TEMP"
+          python3 -B scripts/game_source.py 2.5.28 "$RUNNER_TEMP"
           cd "$RUNNER_TEMP"
-          sha256sum --check everon-2.5.27-source.zip.sha256
+          sha256sum --check everon-2.5.28-source.zip.sha256
           mkdir preview
           cd preview
-          unzip -q ../everon-2.5.27-source.zip
+          unzip -q ../everon-2.5.28-source.zip
           sha256sum --check SHA256SUMS
           test -s game/everon/COExample_FrameWindow.c
           test -s game/everon/COExample_Duty.c
+          python3 -B -m unittest discover -s tests
+          python3 -B -c 'from coapi.api.proofs import complete_link; from coapi.community.links import begin'
       - name: Test the installed distribution outside the checkout
         run: |
           python3 -m venv "$RUNNER_TEMP/isolated"

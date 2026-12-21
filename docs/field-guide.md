@@ -33,8 +33,8 @@ Compare sessions that cover the same actions and duration. Review the first matc
 
 ```sh
 revision=$(git rev-parse HEAD)
-python -m coapi stamp build.zip 0.5.1 "$revision" > receipt.json
-python -m coapi verify downloaded.zip receipt.json 0.5.1 "$revision"
+python -m coapi stamp build.zip 0.5.2 "$revision" > receipt.json
+python -m coapi verify downloaded.zip receipt.json 0.5.2 "$revision"
 ```
 
 These shell examples expect an existing build and its independently retrieved copy. Use a clean checkout and keep the original receipt in a trusted location. The hash detects changes to the bytes. It cannot identify who published a file. If verification fails, keep the previous deployment active and resolve the mismatch first.

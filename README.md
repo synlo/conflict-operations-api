@@ -2,11 +2,11 @@
 
 # Conflict Operations Framework
 
-**Everon game updates** · [2.5.27 release notes](releases/2.5.27.md) · [Enforce Script and Workbench files](game/everon/README.md) · [Compare server FPS](coapi/framework/frame_compare.py)
+**Everon game updates** · [2.5.28 release notes](releases/2.5.28.md) · [Enforce Script and Workbench files](game/everon/README.md) · [Compare server FPS](coapi/framework/frame_compare.py)
 
 [![Community checks](https://github.com/synlo/conflict-operations-api/actions/workflows/public-policy.yml/badge.svg)](https://github.com/synlo/conflict-operations-api/actions/workflows/public-policy.yml) · [Download the latest release](https://github.com/synlo/conflict-operations-api/releases/latest)
 
-**New in 0.5.1** · [Match server FPS by workload](game/everon/README.md)
+**New in 0.5.2** · [Link a game account with one code](releases/2.5.28.md) · [Measure disconnects and returns](coapi/framework/connection_windows.py)
 
 [Compare regional connection quality](docs/network.md) · [Recover a missed GitHub update](docs/synchronization.md) · [Run the offline recovery exercise](docs/operations.md#try-recovery-offline) or [trace an update from GitHub to Discord](docs/operations.md#how-an-update-travels).
 
@@ -18,7 +18,7 @@ When a Workbench preview goes missing after a mod update, the first question is 
 
 ## Install
 
-Download the wheel and SHA256SUMS from the same release. Verify the file checksum, then run `python -m pip install conflict_operations_community-0.5.1-py3-none-any.whl` in a virtual environment. For a source checkout, run `python -m pip install .` instead. The offline tools use the Python standard library.
+Download the wheel and SHA256SUMS from the same release. Verify the file checksum, then run `python -m pip install conflict_operations_community-0.5.2-py3-none-any.whl` in a virtual environment. For a source checkout, run `python -m pip install .` instead. The offline tools use the Python standard library.
 
 ## Check your installation
 
