@@ -4,6 +4,17 @@ import secrets
 import sqlite3
 import time
 
+ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+
+def normalize(code):
+    if not isinstance(code, str) or not code.isascii() or len(code) > 24:
+        raise ValueError("CODE_FORMAT")
+    value = code.replace(" ", "").replace("-", "").upper()
+    if len(value) != 8 or any(c not in ALPHABET for c in value):
+        raise ValueError("CODE_FORMAT")
+    return value
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS pending(member TEXT PRIMARY KEY, digest TEXT UNIQUE, game TEXT, expires INTEGER);
 CREATE TABLE IF NOT EXISTS replay(nonce TEXT PRIMARY KEY, expires INTEGER);
@@ -22,14 +33,15 @@ def open_store(path):
     return db
 
 
-def begin(db, member, now=None):
+def begin(db, member, now=None, *, direct=False):
     now = int(time.time()) if now is None else now
-    code = secrets.token_hex(8).upper()
+    code = "".join(secrets.choice(ALPHABET) for _ in range(8)) if direct else secrets.token_hex(8).upper()
     with db:
+        db.execute("DELETE FROM pending WHERE expires<=?", (now,))
         if db.execute("SELECT 1 FROM links WHERE member=?", (member,)).fetchone():
             raise ValueError("ALREADY_LINKED")
-        db.execute("DELETE FROM pending WHERE expires<=?", (now,))
-        db.execute("INSERT OR REPLACE INTO pending VALUES(?,?,NULL,?)",
+        db.execute("INSERT INTO pending VALUES(?,?,NULL,?) ON CONFLICT(member) DO UPDATE SET "
+                   "digest=excluded.digest,game=NULL,expires=excluded.expires",
                    (member, hashlib.sha256(code.encode()).hexdigest(), now + 300))
     return code
 

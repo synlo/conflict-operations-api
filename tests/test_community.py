@@ -58,6 +58,65 @@ class Tools(unittest.TestCase):
 
 
 class Linking(unittest.TestCase):
+    def direct(self, message, now=110, db=None):
+        from coapi.api.proofs import complete_link
+        raw = json.dumps(message).encode()
+        return complete_link(db or self.db, raw, hmac.new(self.key, raw, hashlib.sha256).hexdigest(),
+                             self.key, "example", now)
+
+    def test_direct_link_never_grants_access(self):
+        code = links.begin(self.db, "a", 102, direct=True)
+        self.assertEqual(len(code), 8)
+        self.assertEqual(links.normalize(code[:4].lower() + " - " + code[4:]), code)
+        self.msg["code"] = code
+        self.assertEqual(self.direct(self.msg), "a")
+        self.assertEqual(self.db.execute("SELECT * FROM link_verified").fetchone(),
+                         ("a", self.msg["identity"], "example", 110))
+        self.assertEqual(self.db.execute("SELECT count(*) FROM server_leases").fetchone()[0], 0)
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.direct(self.msg)
+        with self.assertRaises(ValueError):
+            self.direct(dict(self.msg, nonce=secrets.token_hex(16)))
+        other = links.begin(self.db, "b", 111, direct=True)
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.direct(dict(self.msg, nonce=secrets.token_hex(16), issued=112, code=other), 113)
+        self.assertEqual(self.db.execute("SELECT member FROM links").fetchall(), [("a",)])
+        links.unlink(self.db, "a")
+        self.assertFalse(self.db.execute("SELECT * FROM link_verified").fetchall())
+
+    def test_atomic_failure_and_replacement(self):
+        first = links.begin(self.db, "a", 100, direct=True)
+        self.msg["code"] = links.begin(self.db, "a", 101, direct=True)
+        for change in (dict(code=first), dict(issued=99), dict(server="wrong"), dict(code="invalid!")):
+            with self.assertRaises(ValueError):
+                self.direct(dict(self.msg, **change))
+        self.db.execute("CREATE TABLE link_verified(member TEXT,game TEXT,server TEXT,verified INTEGER CHECK(verified<0))")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.direct(self.msg)
+        for name in ("links","replay","link_verified"):
+            self.assertEqual(self.db.execute("SELECT count(*) FROM "+name).fetchone()[0], 0)
+        self.assertEqual(self.db.execute("SELECT member FROM pending").fetchall(), [("a",)])
+        with self.assertRaises(ValueError):
+            self.direct(dict(self.msg, issued=400), 401)
+
+    def test_competing_submissions(self):
+        from concurrent.futures import ThreadPoolExecutor
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d)/"accounts.db"
+            db = links.open_store(path)
+            self.msg["code"] = links.begin(db, "a", 100, direct=True)
+            db.close()
+            def attempt(_):
+                db = links.open_store(path)
+                try:
+                    return self.direct(dict(self.msg, identity=str(uuid.uuid4()), nonce=secrets.token_hex(16)), db=db)
+                except ValueError:
+                    return None
+                finally:
+                    db.close()
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                self.assertCountEqual(pool.map(attempt, range(2)), ["a", None])
+
     def setUp(self):
         self.db = links.open_store(":memory:")
         self.addCleanup(self.db.close)
