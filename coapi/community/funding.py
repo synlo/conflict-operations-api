@@ -14,6 +14,9 @@ def install(db):
     CREATE TABLE IF NOT EXISTS credits(ref TEXT PRIMARY KEY, member TEXT, cents INTEGER, month TEXT,
         tier TEXT, refunded INTEGER DEFAULT 0, paid_until INTEGER DEFAULT 0);
     CREATE TABLE IF NOT EXISTS recognition(member TEXT PRIMARY KEY, alias TEXT UNIQUE COLLATE NOCASE);
+    CREATE TABLE IF NOT EXISTS public_support(ref TEXT PRIMARY KEY);
+    CREATE TABLE IF NOT EXISTS recognition_choices(member TEXT PRIMARY KEY, alias TEXT NOT NULL,
+        amounts INTEGER NOT NULL, mentions INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS thanks(ref TEXT PRIMARY KEY, due INTEGER);
     """)
 
@@ -55,9 +58,13 @@ def receive(db, data, verification, member, now):
                            (key, member, cents, month, tier)).rowcount
         if added:
             db.execute("INSERT INTO thanks VALUES(?,?)", (key, now + 300))
+            if event.get("is_public") is True:
+                db.execute("INSERT INTO public_support VALUES(?)", (key,))
         elif db.execute("SELECT member,cents,month,tier FROM credits WHERE ref=?", (key,)).fetchone() != (
                 member, cents, month, tier):
             raise ValueError("CONFLICTING_RECEIPT")
+        elif event.get("is_public") is not True:
+            db.execute("DELETE FROM public_support WHERE ref=?", (key,))
         return bool(added)
 
 
@@ -76,9 +83,31 @@ def recognize(db, member, alias=None):
     if alias and not re.fullmatch(r"[A-Za-z0-9][ A-Za-z0-9-]{0,27}", alias):
         raise ValueError("ALIAS")
     with db:
+        db.execute("DELETE FROM recognition_choices WHERE member=?", (member,))
         db.execute("DELETE FROM recognition WHERE member=?", (member,))
         if alias:
             db.execute("INSERT INTO recognition VALUES(?,?)", (member, alias))
+
+
+def visibility(db, member, alias, *, amounts=False, mentions=False):
+    """Apply a verified member's choice only to the alias they saw."""
+    if type(amounts) is not bool or type(mentions) is not bool:
+        raise ValueError("CHOICE")
+    with db:
+        updated = db.execute(
+            "INSERT OR REPLACE INTO recognition_choices SELECT member,alias,?,? "
+            "FROM recognition WHERE member=? AND alias=? COLLATE BINARY",
+            (amounts, mentions, member, alias))
+        if updated.rowcount != 1:
+            raise ValueError("ALIAS_CHANGED")
+
+
+def shared_amounts(db):
+    return dict(db.execute(
+        "SELECT r.alias,sum(c.cents) FROM credits c JOIN public_support p ON c.ref=p.ref "
+        "JOIN recognition r ON r.member=c.member JOIN recognition_choices v "
+        "ON v.member=r.member AND v.alias=r.alias COLLATE BINARY "
+        "WHERE v.amounts=1 AND c.refunded=0 GROUP BY r.member,r.alias HAVING sum(c.cents)>0"))
 
 
 def roles(db, member, now):
