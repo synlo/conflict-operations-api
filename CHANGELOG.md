@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.5.1 · Comparable server frame rates
+
+- Pair five-minute observations with similar player, AI and vehicle counts and mission ages.
+- Compare median and lower-tail performance. Display how many blocks have no suitable match.
+- Try the [sample observations](examples/frame-blocks.json) and [Everon development files](game/everon/README.md).
+- Game updates now have separate release notes and source downloads.
+
 ## 0.5.0 · Regional network comparisons
 
 - Compare two hosting locations from the same cities over seven days.

@@ -1,5 +1,7 @@
 # Community roadmap
 
+**0.5.1** · [Match server FPS by workload and try the game code](../game/everon/README.md).
+
 **0.5.0** · [Compare connection quality by city](network.md).
 
 **0.4.0** · [Recover missed updates](synchronization.md), inspect service freshness and verify repository identity. [Practice on disposable data](operations.md#try-recovery-offline).
