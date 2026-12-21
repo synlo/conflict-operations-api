@@ -1,8 +1,11 @@
 # Everon development files
 
-**Current published build in this snapshot** 2.5.26 · 20 December 2026
+**Current published build in this snapshot** 2.5.27 · 21 December 2026
 
-[Release notes](../../releases/2.5.26.md) · [Previous update](../../releases/2.5.25.md) · [Community license](../../LICENSE)
+[Release notes](../../releases/2.5.27.md) · [Previous update](../../releases/2.5.26.md) · [Community license](../../LICENSE)
+
+* [Frame windows](COExample_FrameWindow.c) count slow frames separately during each part of the first minute. Run the [Python example](../../examples/frame_windows.py) to compare samples without mixing timing formats.
+* [Duty checks](COExample_Duty.c) illustrate time-limited access for a verified account. These examples use local test inputs and contain no production credentials or member records.
 
 ## Use the game code
 
