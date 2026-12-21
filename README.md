@@ -6,7 +6,9 @@
 
 [![Community checks](https://github.com/synlo/conflict-operations-api/actions/workflows/public-policy.yml/badge.svg)](https://github.com/synlo/conflict-operations-api/actions/workflows/public-policy.yml) · [Download the latest release](https://github.com/synlo/conflict-operations-api/releases/latest)
 
-**New in 0.5.0** · [Compare regional connection quality](docs/network.md) · [Recover a missed GitHub update](docs/synchronization.md) · [Run the offline recovery exercise](docs/operations.md#try-recovery-offline) or [trace an update from GitHub to Discord](docs/operations.md#how-an-update-travels).
+**New in 0.5.1** · [Match server FPS by workload](game/everon/README.md)
+
+[Compare regional connection quality](docs/network.md) · [Recover a missed GitHub update](docs/synchronization.md) · [Run the offline recovery exercise](docs/operations.md#try-recovery-offline) or [trace an update from GitHub to Discord](docs/operations.md#how-an-update-travels).
 
 When a Workbench preview goes missing after a mod update, the first question is often *have we seen this before?* The Brain stores incident notes, searches them locally and shows which details match the current environment. The framework also checks server configuration, summarizes logs and connects development activity to Discord.
 
@@ -16,7 +18,7 @@ When a Workbench preview goes missing after a mod update, the first question is 
 
 ## Install
 
-Download the wheel and SHA256SUMS from the same release. Verify the file checksum, then run `python -m pip install conflict_operations_community-0.5.0-py3-none-any.whl` in a virtual environment. For a source checkout, run `python -m pip install .` instead. The offline tools use the Python standard library.
+Download the wheel and SHA256SUMS from the same release. Verify the file checksum, then run `python -m pip install conflict_operations_community-0.5.1-py3-none-any.whl` in a virtual environment. For a source checkout, run `python -m pip install .` instead. The offline tools use the Python standard library.
 
 ## Check your installation
 
