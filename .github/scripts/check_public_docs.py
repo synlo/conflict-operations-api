@@ -29,6 +29,8 @@ ALLOWED = {
     "coapi/framework/frame_compare.py",
     "tests/test_frame_compare.py",
     "examples/frame-blocks.json",
+    "examples/frame_windows.py",
+    "tests/test_frame_windows.py",
     "game/everon/README.md",
     "releases/2.5.25.md",
     "releases/2.5.26.md",
