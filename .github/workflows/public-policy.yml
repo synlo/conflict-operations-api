@@ -18,6 +18,17 @@ jobs:
       - run: python3 -B -m unittest discover -s tests
       - run: python3 -B -m coapi status
       - run: python3 -B -m coapi demo
+      - name: Verify the published Everon source example
+        run: |
+          python3 -B scripts/game_source.py 2.5.26 "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"
+          sha256sum --check everon-2.5.26-source.zip.sha256
+          mkdir extracted
+          cd extracted
+          unzip -q ../everon-2.5.26-source.zip
+          sha256sum --check SHA256SUMS
+          python3 -B -m unittest discover -s tests
+          python3 -B -m coapi.framework.frame_compare examples/frame-blocks.json
       - name: Test the installed distribution outside the checkout
         run: |
           python3 -m venv "$RUNNER_TEMP/isolated"

@@ -23,6 +23,16 @@ ARTWORK = {
 }
 
 ALLOWED = {
+    "game/everon/COAPI_OptionalWorkBudget.c",
+    "game/everon/COExample_Balance.c",
+    "game/everon/COExample_Checks.c",
+    "coapi/framework/frame_compare.py",
+    "tests/test_frame_compare.py",
+    "examples/frame-blocks.json",
+    "game/everon/README.md",
+    "releases/2.5.25.md",
+    "releases/2.5.26.md",
+    "scripts/game_source.py",
     "coapi/framework/network.py",
     "tests/test_network.py",
     "docs/network.md",

@@ -1,0 +1,126 @@
+{
+  "baseline": [
+    {
+      "block": 1,
+      "players": 32,
+      "ai": 110,
+      "vehicles": 90,
+      "activeVehicles": 14,
+      "ageSeconds": 900,
+      "medianFps": 100,
+      "p10Fps": 80
+    },
+    {
+      "block": 2,
+      "players": 33,
+      "ai": 110,
+      "vehicles": 90,
+      "activeVehicles": 14,
+      "ageSeconds": 1200,
+      "medianFps": 100,
+      "p10Fps": 80
+    },
+    {
+      "block": 3,
+      "players": 34,
+      "ai": 110,
+      "vehicles": 90,
+      "activeVehicles": 14,
+      "ageSeconds": 1500,
+      "medianFps": 100,
+      "p10Fps": 80
+    },
+    {
+      "block": 4,
+      "players": 35,
+      "ai": 110,
+      "vehicles": 90,
+      "activeVehicles": 14,
+      "ageSeconds": 1800,
+      "medianFps": 100,
+      "p10Fps": 80
+    },
+    {
+      "block": 5,
+      "players": 36,
+      "ai": 110,
+      "vehicles": 90,
+      "activeVehicles": 14,
+      "ageSeconds": 2100,
+      "medianFps": 100,
+      "p10Fps": 80
+    },
+    {
+      "block": 6,
+      "players": 37,
+      "ai": 110,
+      "vehicles": 90,
+      "activeVehicles": 14,
+      "ageSeconds": 2400,
+      "medianFps": 100,
+      "p10Fps": 80
+    }
+  ],
+  "current": [
+    {
+      "block": 1,
+      "players": 32,
+      "ai": 111,
+      "vehicles": 90,
+      "activeVehicles": 15,
+      "ageSeconds": 900,
+      "medianFps": 101,
+      "p10Fps": 72
+    },
+    {
+      "block": 2,
+      "players": 33,
+      "ai": 111,
+      "vehicles": 90,
+      "activeVehicles": 15,
+      "ageSeconds": 1200,
+      "medianFps": 101,
+      "p10Fps": 72
+    },
+    {
+      "block": 3,
+      "players": 34,
+      "ai": 111,
+      "vehicles": 90,
+      "activeVehicles": 15,
+      "ageSeconds": 1500,
+      "medianFps": 101,
+      "p10Fps": 72
+    },
+    {
+      "block": 4,
+      "players": 35,
+      "ai": 111,
+      "vehicles": 90,
+      "activeVehicles": 15,
+      "ageSeconds": 1800,
+      "medianFps": 101,
+      "p10Fps": 72
+    },
+    {
+      "block": 5,
+      "players": 36,
+      "ai": 111,
+      "vehicles": 90,
+      "activeVehicles": 15,
+      "ageSeconds": 2100,
+      "medianFps": 101,
+      "p10Fps": 72
+    },
+    {
+      "block": 6,
+      "players": 37,
+      "ai": 111,
+      "vehicles": 90,
+      "activeVehicles": 15,
+      "ageSeconds": 2400,
+      "medianFps": 101,
+      "p10Fps": 72
+    }
+  ]
+}
