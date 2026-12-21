@@ -23,6 +23,8 @@ ARTWORK = {
 }
 
 ALLOWED = {
+    "coapi/framework/connection_windows.py",
+    "tests/test_connection_windows.py",
     "game/everon/COAPI_OptionalWorkBudget.c",
     "game/everon/COExample_Balance.c",
     "game/everon/COExample_Checks.c",

@@ -1,5 +1,18 @@
 # Release notes
 
+## Unreleased · Connection windows
+
+- [Group connection failures](coapi/framework/connection_windows.py) by distinct players and separate repeated drops from simultaneous departures. [The tests](tests/test_connection_windows.py) use synthetic events.
+- Pass one boot at a time. Use elapsed seconds, a unique event sequence, and an ephemeral integer alias that survives rejoins. Keep the last 20 minutes of events. Mark missing intervals with `coverage_gap=True`.
+- The 15-minute summary counts affected players. A burst requires three players in 15 seconds or five in 30 seconds, ending within the last two minutes. A low return signal requires at least five completed ten-minute windows and fewer than 40% returning. These signals help operators pick a time to investigate. They cannot determine why a player left.
+
+```python
+from coapi.framework.connection_windows import Event, summarize
+
+rows = [Event(20, 1, 7, "timeout"), Event(110, 2, 7, "join")]
+print(summarize(rows, now=650)["returns_10m"])  # 1
+```
+
 ## 0.5.1 · Comparable server frame rates
 
 - Pair five-minute observations with similar player, AI and vehicle counts and mission ages.
