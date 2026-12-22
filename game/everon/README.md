@@ -1,19 +1,19 @@
 # Everon development files
 
-**Current published build in this snapshot** 2.5.27 · 21 December 2026
+**Current published build in this snapshot** 2.5.29
 
-[Release notes](../../releases/2.5.27.md) · [Previous update](../../releases/2.5.26.md) · [Community license](../../LICENSE)
+[Release notes](../../releases/2.5.29.md) · [Previous update](../../releases/2.5.28.md) · [Community license](../../LICENSE)
 
 * [Frame windows](COExample_FrameWindow.c) count slow frames separately during each part of the first minute. Run the [Python example](../../examples/frame_windows.py) to compare samples without mixing timing formats.
 * [Duty checks](COExample_Duty.c) illustrate time-limited access for a verified account. These examples use local test inputs and contain no production credentials or member records.
 
 ## Use the game code
 
-These are selected first-party Enforce Script classes from the game project. Open a separate Workbench test addon with the base game loaded. Copy the three `.c` files to its `Scripts/Game` folder. Compile, then call `COExample_Checks.Run()` from a local game script. Expect `true`. Avoid compiling a second definition of `COAPI_OptionalWorkBudget` alongside Core.
+These are selected first-party Enforce Script classes from the game project. Open a separate Workbench test addon with the base game loaded. Copy the five `.c` files to its `Scripts/Game` folder. Compile, then call `COExample_Checks.Run()` from a local game script. Expect `true`. Avoid compiling a second definition of `COAPI_OptionalWorkBudget` alongside Core.
 
-* [Optional work budget](COAPI_OptionalWorkBudget.c) is the scheduling class extracted from the 2.5.26 cleanup component. Supply a monotonic millisecond clock and measured FPS to `Observe` about once per second. `Level` returns 0 through 5. Sustained pressure takes 15 seconds to raise the level. Recovery takes a minute. A measurement gap above five seconds returns the default level. The caller chooses which optional work to defer. Keep player input and simulation independent of this queue.
+* [Optional work budget](COAPI_OptionalWorkBudget.c) coordinates optional work in 2.5.29. Supply a monotonic millisecond clock and measured FPS to `Observe` about once per second. `Level` returns 0 through 5. The scheduler raises the level after five seconds of sustained pressure. Each recovery step requires 30 seconds of better readings. A measurement gap above five seconds returns the default level. The caller chooses which optional work to defer. Keep player input and simulation independent of this queue.
 * [Team balance](COExample_Balance.c) isolates the count rules from the server component. Pass authoritative counts, current team (empty for a new join) and requested team to `AllowsCounts`. A switch changes the gap by two. A move toward the smaller team can help even while the gap remains above four. This example omits reconnect storage and role checks.
-* [Workbench checks](COExample_Checks.c) demonstrate admission, pressure and stale samples. They are a new example. The original game routines ran in the 2.5.26 build. Run the extracted version locally before integrating it.
+* [Workbench checks](COExample_Checks.c) demonstrate admission, pressure and stale samples. They are a new example. The checks exercise the trial timing. Run the extracted version locally before integrating it.
 
 ## Compare FPS without sharing player logs
 
@@ -33,3 +33,17 @@ The [comparison tool](../../coapi/framework/frame_compare.py) pairs each current
 ## Follow updates
 
 Use GitHub Releases to follow game updates tagged `game-vX.Y.Z`. Framework releases use `vX.Y.Z`. Each game release links to a change log and a checksummed selection of reusable source. The Workshop remains the place to install the complete game addon. Provider assets, account data, private moderation tools and production configuration stay out of these packages.
+
+## Diagnose connection timeouts
+
+The [Python helper](../../coapi/framework/connection_windows.py) accepts ordered log records from a single server boot. Send elapsed seconds, byte offset and the engine message after its timestamp to `summarize_timeouts`. Start a separate call after a gap or restart. The result counts explicit timeout notices and disconnects paired to them within two seconds. A disconnect on its own does not establish a network timeout.
+
+```python
+from coapi.framework.connection_windows import summarize_timeouts
+
+rows = [
+    (1.0, 10, "RPL : Server L2 live connection timeout (identity=0x1)"),
+    (1.2, 80, "RPL : Server event Disconnected (identity=0x1), group=1, reason=4"),
+]
+assert summarize_timeouts(rows)["matched_disconnects"] == 1
+```

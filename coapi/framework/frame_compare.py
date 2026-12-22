@@ -51,6 +51,34 @@ def compare(baseline, current):
     return dict(result, status="review" if min(changes.values()) <= -5 else "observed", medianDeltaPct=changes)
 
 
+def compare_replays(baseline, current):
+    """Compare an isolated pair with fixed inputs. No live capacity prediction.
+
+    Profile values are opaque revision labels or content digests. Supply
+    player-free aggregates for the same measurement interval in both runs.
+    """
+    profile = ("engine", "providers", "layout", "orders", "window")
+    workload = ("characters", "seats", "rounds", "movingVehicles", "vehicleShots")
+    for trial in (baseline, current):
+        if type(trial) is not dict or set(trial) != {*profile, *workload, *METRICS, "version"}:
+            raise ValueError("Expected the documented replay fields only")
+        if any(type(trial[k]) is not str or not trial[k].strip() for k in (*profile, "version")):
+            raise ValueError("Missing revision or input identity")
+        if any(type(trial[k]) is not int or not 0 <= trial[k] <= 10**9 for k in workload):
+            raise ValueError("Invalid workload")
+        if (any(type(trial[k]) not in (int, float) or not 0 < trial[k] <= 1000 for k in METRICS)
+                or trial["p10Fps"] > trial["medianFps"]):
+            raise ValueError("Invalid FPS")
+    if baseline["version"] == current["version"] or any(baseline[k] != current[k] for k in profile):
+        raise ValueError("Expected distinct versions with matching inputs")
+    reasons = [k for k in workload if baseline[k] == 0
+               or 10 * abs(current[k] - baseline[k]) > baseline[k]]
+    changes = None
+    if not reasons:
+        changes = {key: round(100 * (current[key]/baseline[key]-1), 2) for key in METRICS}
+    return dict(matched=not reasons, unmatchedFields=reasons, deltaPct=changes, liveCapacityProved=False)
+
+
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("observations", type=Path)

@@ -42,3 +42,27 @@ class Connections(unittest.TestCase):
             summarize([Event(31, 3, 4, "timeout"), Event(32, 3, 4, "join")], 60)
         with self.assertRaises(ValueError):
             summarize([Event(9, 1, True, "timeout")], 11)
+
+class TimeoutExamples(unittest.TestCase):
+    def test_match_once_without_disclosing_identity(self):
+        from coapi.framework.connection_windows import summarize_timeouts
+        hit = "RPL : Server L2 live connection timeout (identity=0x301)"
+        end = "RPL : Server event Disconnected (identity=0x301), group=1, reason=4"
+        rows = [(1, 2, hit), (1, 3, hit), (3, 4, end), (3, 5, end), (3, 6, "CHAT : " + hit)]
+        self.assertEqual(summarize_timeouts(rows),
+                         {"timeouts": 1, "matched_disconnects": 1, "unpaired_timeouts": 0})
+
+    def test_old_format_isolated_boot_and_expiry(self):
+        from coapi.framework.connection_windows import summarize_timeouts
+        hit = "RPL : ServerImpl event: connection timeout (identity=0x2)"
+        end = "RPL : ServerImpl event: disconnected (identity=0x2, group=1, reason=4)"
+        self.assertEqual(summarize_timeouts([(0, 1, hit), (1, 2, end)])["matched_disconnects"], 1)
+        self.assertEqual(summarize_timeouts([(0, 1, hit), (2.1, 2, end)])["unpaired_timeouts"], 1)
+        self.assertEqual(summarize_timeouts([(1, 1, end)])["matched_disconnects"], 0)
+        self.assertEqual(summarize_timeouts([(0, 1, hit), (1, 2, end.replace("0x2", "0x3"))])["matched_disconnects"], 0)
+
+    def test_reject_ambiguous_streams(self):
+        from coapi.framework.connection_windows import summarize_timeouts
+        for record in [(1, 0, ""), (0, 2, ""), (2, 2, "CHAT\nRPL"), (float("nan"), 2, "")]:
+            with self.assertRaises(ValueError):
+                summarize_timeouts([(1, 1, ""), record])

@@ -1,4 +1,6 @@
 """Count disconnect clusters and completed return windows from one game session."""
+import hashlib
+import re
 from collections import Counter, deque
 from dataclasses import dataclass
 from typing import Iterable
@@ -75,3 +77,67 @@ def summarize(rows: Iterable[Event], now: int, *, coverage_gap: bool = False) ->
         "low_return_rate": not coverage_gap and eligible >= 5 and 5 * returned < 2 * eligible,
         "coverage_gap": coverage_gap,
     }
+
+
+# Engine notifications, never chat text or an inferred reason code.
+TIMEOUT = re.compile(
+    r'^RPL\s*:\s*(?:Server L2 live connection timeout|ServerImpl event: connection timeout)'
+    r'(?:\s+\((?:identity=(?P<handle>0x[0-9a-fA-F]+)|[^()\r\n]*)\))?\s*$')
+TERMINAL = re.compile(
+    r'^RPL\s*:\s*(?:Server event Disconnected|ServerImpl event: disconnected)'
+    r' \(identity=(0x[0-9a-fA-F]+)(?:, slots=\d+/\d+)?\)?, group=(\d+), reason=(\d+)\)?\s*$')
+
+
+def timeout_signal(body, clock, offset, recent, scope):
+    """Keep a two-second correlation cache separate from the exported rows."""
+    if not body.startswith('RPL') or not ('timeout' in body or 'isconnected' in body):
+        return None
+    hit = TIMEOUT.fullmatch(body)
+    end = None if hit else TERMINAL.fullmatch(body)
+    if not hit and not end:
+        return None
+    for token, item in list(recent.items()):
+        if not 0 <= clock - item[0] <= 2:
+            del recent[token]
+    handle = hit['handle'] if hit else end[1]
+    if not handle:
+        return {'kind': 'connection_timeout'}
+    key = hashlib.sha256((scope + '/' + handle.lower()).encode()).hexdigest()
+    prior = recent.get(key)
+    if hit:
+        if prior:
+            return None
+        if len(recent) >= 256:
+            del recent[next(iter(recent))]
+        recent[key] = [clock, offset, False]
+        return {'kind': 'connection_timeout'}
+    if not prior or prior[2] or offset <= prior[1]:
+        return None
+    prior[2] = True
+    if end.groups()[1:] == ('1', '4'):
+        return {'kind': 'timeout_disconnect', 'timeoutOffset': prior[1]}
+    return None
+
+
+def summarize_timeouts(records: Iterable[tuple[float, int, str]]) -> dict:
+    """Count native timeout events and matching disconnects from one server boot.
+
+    Pass elapsed seconds, increasing log offset and the engine channel plus
+    message, in order. Begin a new call after a log gap, rotation or restart.
+    No identifiers or player-written messages appear in the result.
+    """
+    cache = {}
+    last_time = last_offset = -1
+    hits = matched = 0
+    for second, offset, body in records:
+        if (type(second) not in (int, float) or not 0 <= second < float("inf")
+                or type(offset) is not int or offset <= last_offset or second < last_time
+                or not isinstance(body, str) or "\n" in body or "\r" in body):
+            raise ValueError("invalid event order or message")
+        last_time, last_offset = second, offset
+        entry = timeout_signal(body, second, offset, cache, "boot")
+        if entry is None:
+            continue
+        hits += entry["kind"] == "connection_timeout"
+        matched += entry["kind"] == "timeout_disconnect"
+    return {"timeouts": hits, "matched_disconnects": matched, "unpaired_timeouts": hits - matched}

@@ -10,11 +10,16 @@ class COExample_Checks
         if (!COExample_Balance.AllowsCounts(20, 10, "", "USSR")) return false;
 
         COAPI_OptionalWorkBudget budget = new COAPI_OptionalWorkBudget();
-        for (int timeMs = 0; timeMs <= 15000; timeMs += 1000)
+        for (int timeMs = 0; timeMs <= 5000; timeMs += 1000)
             budget.Observe(timeMs, 50);
-        if (budget.Level(15000) != 5) return false;
-        if (budget.Level(20001) != 0) return false;
-        budget.Observe(21000, 120);
-        return budget.Level(21000) == 0;
+        if (budget.Level(5000) != 5) return false;
+        for (int healthy = 6000; healthy <= 30000; healthy += 1000)
+            budget.Observe(healthy, 120);
+        if (budget.Level(30000) != 5) return false;
+        for (int more = 31000; more <= 80000; more += 1000)
+            budget.Observe(more, 120);
+        if (budget.Level(80000) != 0) return false;
+        budget.Observe(90000, 50);
+        return budget.Level(90000) == 0;
     }
 }
