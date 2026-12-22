@@ -38,6 +38,7 @@ ALLOWED = {
     "releases/2.5.26.md",
     "releases/2.5.27.md",
     "releases/2.5.28.md",
+    "releases/2.5.29.md",
     "game/everon/COExample_Duty.c",
     "game/everon/COExample_FrameWindow.c",
     "scripts/game_source.py",

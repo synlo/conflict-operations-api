@@ -1,8 +1,8 @@
 # Everon development files
 
-**Current published build in this snapshot** 2.5.28
+**Current published build in this snapshot** 2.5.29
 
-[Release notes](../../releases/2.5.28.md) · [Previous update](../../releases/2.5.27.md) · [Community license](../../LICENSE)
+[Release notes](../../releases/2.5.29.md) · [Previous update](../../releases/2.5.28.md) · [Community license](../../LICENSE)
 
 * [Frame windows](COExample_FrameWindow.c) count slow frames separately during each part of the first minute. Run the [Python example](../../examples/frame_windows.py) to compare samples without mixing timing formats.
 * [Duty checks](COExample_Duty.c) illustrate time-limited access for a verified account. These examples use local test inputs and contain no production credentials or member records.
@@ -11,7 +11,7 @@
 
 These are selected first-party Enforce Script classes from the game project. Open a separate Workbench test addon with the base game loaded. Copy the five `.c` files to its `Scripts/Game` folder. Compile, then call `COExample_Checks.Run()` from a local game script. Expect `true`. Avoid compiling a second definition of `COAPI_OptionalWorkBudget` alongside Core.
 
-* [Optional work budget](COAPI_OptionalWorkBudget.c) is under test for 2.5.29. The current server runs 2.5.28. Supply a monotonic millisecond clock and measured FPS to `Observe` about once per second. `Level` returns 0 through 5. The trial raises the level after five seconds of sustained pressure. Each recovery step requires 30 seconds of better readings. A measurement gap above five seconds returns the default level. The caller chooses which optional work to defer. Keep player input and simulation independent of this queue.
+* [Optional work budget](COAPI_OptionalWorkBudget.c) coordinates optional work in 2.5.29. Supply a monotonic millisecond clock and measured FPS to `Observe` about once per second. `Level` returns 0 through 5. The scheduler raises the level after five seconds of sustained pressure. Each recovery step requires 30 seconds of better readings. A measurement gap above five seconds returns the default level. The caller chooses which optional work to defer. Keep player input and simulation independent of this queue.
 * [Team balance](COExample_Balance.c) isolates the count rules from the server component. Pass authoritative counts, current team (empty for a new join) and requested team to `AllowsCounts`. A switch changes the gap by two. A move toward the smaller team can help even while the gap remains above four. This example omits reconnect storage and role checks.
 * [Workbench checks](COExample_Checks.c) demonstrate admission, pressure and stale samples. They are a new example. The checks exercise the trial timing. Run the extracted version locally before integrating it.
 
