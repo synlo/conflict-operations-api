@@ -11,7 +11,7 @@
 
 These are selected first-party Enforce Script classes from the game project. Open a separate Workbench test addon with the base game loaded. Copy the five `.c` files to its `Scripts/Game` folder. Compile, then call `COExample_Checks.Run()` from a local game script. Expect `true`. Avoid compiling a second definition of `COAPI_OptionalWorkBudget` alongside Core.
 
-* [Optional work budget](COAPI_OptionalWorkBudget.c) coordinates optional work in 2.5.29. Supply a monotonic millisecond clock and measured FPS to `Observe` about once per second. `Level` returns 0 through 5. The scheduler raises the level after five seconds of sustained pressure. Each recovery step requires 30 seconds of better readings. A measurement gap above five seconds returns the default level. The caller chooses which optional work to defer. Keep player input and simulation independent of this queue.
+* [Optional work budget](COAPI_OptionalWorkBudget.c) coordinates optional work in the 2.5.30 candidate. Supply a monotonic millisecond clock and measured FPS to `Observe` about once per second. `Level` returns 0 through 5. The scheduler raises the level after five seconds of sustained pressure. Each recovery step requires 30 seconds of better readings. A measurement gap above five seconds returns the default level. The caller chooses which optional work to defer. Keep player input and simulation independent of this queue.
 * [Team balance](COExample_Balance.c) isolates the count rules from the server component. Pass authoritative counts, current team (empty for a new join) and requested team to `AllowsCounts`. A switch changes the gap by two. A move toward the smaller team can help even while the gap remains above four. This example omits reconnect storage and role checks.
 * [Workbench checks](COExample_Checks.c) demonstrate admission, pressure and stale samples. They are a new example. The checks exercise the trial timing. Run the extracted version locally before integrating it.
 
@@ -47,3 +47,10 @@ rows = [
 ]
 assert summarize_timeouts(rows)["matched_disconnects"] == 1
 ```
+
+
+### Testing a busy session
+
+Use `PatrolLevel(now)` for new optional patrols. It adds levels 6 and 7 after sustained pressure below 50 and 40 FPS. The example keeps the ordinary work budget at levels 0 through 5. In the game integration, explicit spawn distances and existing groups keep their native behavior. A patrol that passes the filter still needs the native spawn checks.
+
+In Python, pass a single session of ten-second readings to `coapi.framework.frame_compare.sustained_pressure`. Each reading has `second` since mission start, `players`, and `fps`. A gap breaks the observation streak. A full minute at 90 FPS or higher closes the alert. These diagnostics make no changes to a running server.

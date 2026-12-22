@@ -79,6 +79,57 @@ def compare_replays(baseline, current):
     return dict(matched=not reasons, unmatchedFields=reasons, deltaPct=changes, liveCapacityProved=False)
 
 
+def sustained_pressure(samples):
+    """Analyze one mission's anonymized ten-second observations in clock order."""
+    if type(samples) is not list or len(samples) > 8640:
+        raise ValueError("Expected at most one day of readings")
+    bands = ((60, 60), (45, 30), (35, 20))
+    last = None
+    since = {}
+    events = []
+    current = 0
+    healthy = None
+    gaps = 0
+    for row in samples:
+        if type(row) is not dict or set(row) != {"second", "players", "fps"}:
+            raise ValueError("Unexpected sample fields")
+        time = row["second"]
+        fps = row["fps"]
+        if (type(time) is not int or time < 0 or type(row["players"]) is not int
+                or not 0 <= row["players"] <= 128 or type(fps) not in (int, float)
+                or not 0 < fps <= 1000 or not isfinite(fps)):
+            raise ValueError("Invalid observation")
+        if last is not None and time <= last:
+            raise ValueError("Out-of-order or duplicate observation")
+        if last is not None and not 8 <= time-last <= 15:
+            since.clear()
+            healthy = None
+            gaps += 1
+        last = time
+        if not row["players"] or time < 120:
+            since.clear()
+            healthy = None
+            continue
+        level = 0
+        for index, (limit, duration) in enumerate(bands, 1):
+            if fps < limit:
+                if time - since.setdefault(limit, time) >= duration:
+                    level = index
+            else:
+                since.pop(limit, None)
+        if level > current:
+            current = level
+            events.append(dict(second=time, belowFps=bands[level-1][0]))
+        if fps < 90:
+            healthy = None
+        elif healthy is None:
+            healthy = time
+        elif current and time - healthy >= 60:
+            current = 0
+            events.append(dict(second=time, recovered=True))
+    return dict(transitions=events, gaps=gaps, openLevel=current)
+
+
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("observations", type=Path)
