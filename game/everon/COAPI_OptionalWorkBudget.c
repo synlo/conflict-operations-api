@@ -1,4 +1,4 @@
-// Conflict Operations, Everon 2.5.26. Original scheduling class extracted from the cleanup component.
+// Conflict Operations. Private 2.5.29 trial of the optional work budget.
 class COAPI_OptionalWorkBudget
 {
 	protected int m_Last = -1, m_Level, m_Worse = -1, m_Better = -1;
@@ -35,14 +35,14 @@ class COAPI_OptionalWorkBudget
 			m_Better = -1;
 			if (m_Worse < 0) { m_Worse = now; m_Pending = target; }
 			m_Pending = Math.Min(m_Pending, target);
-			if (now - m_Worse >= 15000) { m_Level = m_Pending; m_Worse = -1; }
+			if (now - m_Worse >= 5000) { m_Level = m_Pending; m_Worse = -1; }
 		}
 		else if (target < m_Level)
 		{
 			m_Worse = -1;
 			if (m_Better < 0) { m_Better = now; m_Pending = target; }
 			m_Pending = Math.Max(m_Pending, target);
-			if (now - m_Better >= 60000) { m_Level = m_Pending; m_Better = -1; }
+			if (now - m_Better >= 30000) { m_Level = m_Pending; m_Better = -1; }
 		}
 		else { m_Worse = -1; m_Better = -1; }
 	}
