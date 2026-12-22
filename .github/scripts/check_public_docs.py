@@ -30,6 +30,8 @@ ALLOWED = {
     "game/everon/COExample_Checks.c",
     "coapi/framework/frame_compare.py",
     "tests/test_frame_compare.py",
+    "coapi/framework/frame_diagnostics.py",
+    "tests/test_frame_diagnostics.py",
     "examples/frame-blocks.json",
     "examples/frame_windows.py",
     "tests/test_frame_windows.py",

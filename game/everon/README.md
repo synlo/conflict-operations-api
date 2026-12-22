@@ -54,3 +54,19 @@ assert summarize_timeouts(rows)["matched_disconnects"] == 1
 Use `PatrolLevel(now)` for new optional patrols. It adds levels 6 and 7 after sustained pressure below 50 and 40 FPS. The example keeps the ordinary work budget at levels 0 through 5. In the game integration, explicit spawn distances and existing groups keep their native behavior. A patrol that passes the filter still needs the native spawn checks.
 
 In Python, pass a single session of ten-second readings to `coapi.framework.frame_compare.sustained_pressure`. Each reading has `second` since mission start, `players`, and `fps`. A gap breaks the observation streak. A full minute at 90 FPS or higher closes the alert. These diagnostics make no changes to a running server.
+
+### Distinguishing a client hitch from a server stall
+
+Use `phase_rates` in `coapi.framework.frame_diagnostics` for anonymized frame reports. It pools frame counts within each platform and phase. A player who reports ten frames contributes ten frames to the denominator. Use `unknown` when the platform is unavailable. Keep the first two seconds of deployment separate from seconds five to ten in the editor.
+
+```python
+from coapi.framework.frame_diagnostics import pressure_intervals
+
+samples = [dict(second=0, fps=75), dict(second=10, fps=40), dict(second=20, fps=63)]
+events = [dict(second=9.8, sequence=1, kind="timeout"),
+          dict(second=9.9, sequence=2, kind="replication")]
+result = pressure_intervals(samples, events)
+assert result["overlaps"] == 1
+```
+
+Use one server boot per call. The event sequence identifies a log entry. A sample at ten seconds closes the interval from zero up to ten seconds. An event at exactly ten seconds belongs to the next interval. The result counts missing intervals and unpaired events separately. A shared interval gives operators a time to investigate. It cannot establish what caused a disconnect.
