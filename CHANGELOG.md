@@ -1,5 +1,11 @@
 # Release notes
 
+## In development · Everon performance comparisons
+
+- [Compare two controlled replays](coapi/framework/frame_compare.py) with `compare_replays`. Keep engine, provider order, placement layout, orders and measurement window identical. A change to any of them invalidates the pair.
+- Check character, occupied seat, ammunition, moving vehicle and vehicle fire counts separately. An inactive baseline or more than 10% variation in any count suppresses the FPS percentage. [Run the synthetic examples](tests/test_frame_compare.py) to see the boundary cases.
+- The existing five-minute server comparison still works with the same input format.
+
 ## 0.5.2 · One-code linking and connection windows
 
 - [Issue a private code](coapi/community/links.py) with `begin(..., direct=True)`. [Complete the link](coapi/api/proofs.py) from a verified server claim. The original two-step method remains available for existing integrations. [See the player instructions](releases/2.5.28.md).

@@ -1,5 +1,30 @@
 import unittest
-from coapi.framework.frame_compare import compare
+from coapi.framework.frame_compare import compare, compare_replays
+
+
+class ReplayComparison(unittest.TestCase):
+    def setUp(self):
+        self.base = dict(version="before", engine="v1", providers="A,B", layout="v2", orders="v3",
+                         window="180-540", characters=100, seats=20, rounds=1000, movingVehicles=10,
+                         vehicleShots=10, medianFps=50, p10Fps=40)
+        self.new = dict(self.base, version="after", medianFps=55)
+
+    def test_boundary(self):
+        result = compare_replays(self.base, dict(self.new, characters=90, vehicleShots=11))
+        self.assertEqual(result["deltaPct"], {"medianFps": 10, "p10Fps": 0})
+        self.assertFalse(result["liveCapacityProved"])
+
+    def test_no_score_for_inactive_or_unmatched_work(self):
+        self.assertIsNone(compare_replays(self.base, dict(self.new, rounds=899))["deltaPct"])
+        self.assertEqual(compare_replays(dict(self.base, vehicleShots=0), dict(self.new, vehicleShots=0))
+                         ["unmatchedFields"], ["vehicleShots"])
+
+    def test_no_comparison_across_inputs(self):
+        for instant in (dict(providers="B,A"), dict(layout="v3"), dict(window="0-360"),
+                        dict(orders="v2"), dict(engine="v3"), dict(version="before"),
+                        dict(rounds=True), dict(extra="secret"), dict(p10Fps=float("nan"))):
+            with self.assertRaises(ValueError):
+                compare_replays(self.base, dict(self.new, **instant))
 
 
 class Comparison(unittest.TestCase):
