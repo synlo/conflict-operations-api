@@ -1,8 +1,8 @@
 # Everon development files
 
-**Current published build in this snapshot** 2.5.29
+**Current published build in this snapshot** 2.5.31
 
-[Release notes](../../releases/2.5.29.md) · [Previous update](../../releases/2.5.28.md) · [Community license](../../LICENSE)
+[Release notes](../../releases/2.5.31.md) · [Previous update](../../releases/2.5.30.md) · [Community license](../../LICENSE)
 
 * [Frame windows](COExample_FrameWindow.c) count slow frames separately during each part of the first minute. Run the [Python example](../../examples/frame_windows.py) to compare samples without mixing timing formats.
 * [Duty checks](COExample_Duty.c) illustrate time-limited access for a verified account. These examples use local test inputs and contain no production credentials or member records.
