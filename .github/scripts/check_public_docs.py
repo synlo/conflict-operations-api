@@ -24,7 +24,9 @@ ARTWORK = {
 
 ALLOWED = {
     "coapi/framework/connection_windows.py",
+    "coapi/framework/busy_windows.py",
     "tests/test_connection_windows.py",
+    "tests/test_busy_windows.py",
     "game/everon/COAPI_OptionalWorkBudget.c",
     "game/everon/COExample_Balance.c",
     "game/everon/COExample_Checks.c",
@@ -43,6 +45,7 @@ ALLOWED = {
     "releases/2.5.29.md",
     "releases/2.5.30.md",
     "releases/2.5.31.md",
+    "releases/2.5.32.md",
     "game/everon/COExample_Duty.c",
     "game/everon/COExample_FrameWindow.c",
     "scripts/game_source.py",

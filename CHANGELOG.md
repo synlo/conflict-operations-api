@@ -1,5 +1,9 @@
 # Release notes
 
+## Everon 2.5.32 · Private testing
+
+- [Review the candidate changes](releases/2.5.32.md) and [compare busy sessions](coapi/framework/busy_windows.py) using aggregate data.
+
 ## Everon 2.5.31 · Connection stability
 
 - [Read the hotfix notes](releases/2.5.31.md) for the temporary equipment change.
