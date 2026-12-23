@@ -1,5 +1,10 @@
 # Release notes
 
+## Everon 2.5.31 · Connection stability
+
+- [Read the hotfix notes](releases/2.5.31.md) for the temporary equipment change.
+- [Measure successful returns](coapi/framework/connection_windows.py) separately from reconnect attempts.
+
 ## Everon 2.5.30 · Busy-session performance
 
 - [Read the player notes](releases/2.5.30.md) for the patrol changes and the live Kinetic checks.
