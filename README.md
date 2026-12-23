@@ -2,7 +2,7 @@
 
 # Conflict Operations Framework
 
-**Everon game updates** · [2.5.29 release notes](releases/2.5.29.md) · [Enforce Script and Workbench files](game/everon/README.md) · [Compare server FPS](coapi/framework/frame_compare.py)
+**Everon game updates** · [2.5.30 release notes](releases/2.5.30.md) · [Enforce Script and Workbench files](game/everon/README.md) · [Compare server FPS](coapi/framework/frame_compare.py)
 
 [![Community checks](https://github.com/synlo/conflict-operations-api/actions/workflows/public-policy.yml/badge.svg)](https://github.com/synlo/conflict-operations-api/actions/workflows/public-policy.yml) · [Download the latest release](https://github.com/synlo/conflict-operations-api/releases/latest)
 
