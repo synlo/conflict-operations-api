@@ -66,3 +66,30 @@ class TimeoutExamples(unittest.TestCase):
         for record in [(1, 0, ""), (0, 2, ""), (2, 2, "CHAT\nRPL"), (float("nan"), 2, "")]:
             with self.assertRaises(ValueError):
                 summarize_timeouts([(1, 1, ""), record])
+
+from coapi.framework.connection_windows import recovery_windows
+import unittest as _ut
+
+
+class RecoveryTests(_ut.TestCase):
+    def test_mass_reconnect_is_not_recovery(self):
+        rows = [(100, i, i, "system", 4) for i in range(19)]
+        for i in range(15):
+            rows.extend([(145, i + 20, i, "join", None), (152, i + 50, i, "system", -1)])
+        result = recovery_windows(rows + rows, 470)["300"]
+        self.assertEqual(result, dict(eligible=19, joined=15, deployed=0, stable=0, preSpawnExit=15, unknown=0))
+
+    def test_elapsed_survival_and_missing_coverage(self):
+        rows = [(0, 1, 9, "system", 1), (20, 2, 9, "join", 4)]
+        self.assertEqual(recovery_windows(rows, 180)["120"]["stable"], 1)
+        self.assertIsNone(recovery_windows(rows, 180, gap=True)["120"])
+        self.assertEqual(recovery_windows(rows, 179)["120"]["eligible"], 0)
+        rows.append((83, 3, 9, "other", 4))
+        self.assertEqual(recovery_windows(rows, 180)["120"]["stable"], 0)
+
+    def test_missing_spawn_cannot_count_as_recovery(self):
+        rows = [(0, 1, 1, "stalled", 30), (42, 2, 1, "join", None)]
+        self.assertEqual(recovery_windows(rows, 1200)["900"]["unknown"], 1)
+        self.assertEqual(recovery_windows(rows, 1200)["900"]["stable"], 0)
+        rows.append((43, 2, 1, "join", 9))
+        self.assertIsNone(recovery_windows(rows, 1200)["900"])

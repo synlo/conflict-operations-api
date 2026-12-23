@@ -141,3 +141,64 @@ def summarize_timeouts(records: Iterable[tuple[float, int, str]]) -> dict:
         hits += entry["kind"] == "connection_timeout"
         matched += entry["kind"] == "timeout_disconnect"
     return {"timeouts": hits, "matched_disconnects": matched, "unpaired_timeouts": hits - matched}
+
+
+def recovery_windows(rows, now, *, gap=False):
+    """Summarize the first return after each failure in a single boot.
+
+    Input tuples contain server second, sequence, transient alias, event type
+    and first-spawn delay (-1 for an observed unspawned departure). A return
+    counts as stable only if a deployment is observed and the visit survives
+    for at least 60 more seconds. Censored observations never count as failures.
+    """
+    active, pending, visits = {}, {}, []
+    unique = {}
+    for row in rows:
+        at, seq, alias, action, delay = row
+        if not now - 1800 <= at <= now:
+            continue
+        if unique.setdefault(seq, row) != row:
+            gap = True
+    for at, seq, alias, action, delay in sorted(unique.values(), key=lambda e: (e[0], e[1])):
+        if action == "join":
+            if alias in active:
+                gap = True
+            active[alias] = [at, delay, None]
+            previous = pending.pop(alias, None)
+            if previous is not None:
+                previous[1] = active[alias]
+            continue
+        visit = active.pop(alias, None)
+        if visit is not None:
+            visit[2] = at
+            if delay is not None:
+                if visit[1] is not None and visit[1] != delay:
+                    gap = True
+                visit[1] = delay
+        if action in ("system", "timeout", "stalled"):
+            visits.append([at, None])
+            pending[alias] = visits[-1]
+    out = {}
+    for seconds in (120, 300, 900):
+        eligible = joined = deployed = stable = failed = unknown = 0
+        for left, visit in visits:
+            # Use complete observation windows with a one-minute survival margin.
+            if not now - 1800 <= left <= now - seconds - 60:
+                continue
+            eligible += 1
+            if visit is None or visit[0] > left + seconds:
+                continue
+            joined += 1
+            at, delay, end = visit
+            if delay is None or type(delay) is not int or delay < -1:
+                unknown += 1
+            elif delay == -1:
+                if end is not None and end <= left + seconds:
+                    failed += 1
+            elif at + delay <= left + seconds:
+                deployed += 1
+                if end is None or end >= at + delay + 60:
+                    stable += 1
+        out[str(seconds)] = None if gap else dict(eligible=eligible, joined=joined, deployed=deployed,
+                                                   stable=stable, preSpawnExit=failed, unknown=unknown)
+    return out
