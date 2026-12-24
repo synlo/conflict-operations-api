@@ -1,5 +1,14 @@
 # Release notes
 
+## Development tools · In review
+
+- Require fresh dependency records for revised providers, including the runtime. An empty list now differs from a missing declaration.
+- Check inherited catalog references, trace the tests affected by a change and reject stale evidence.
+- Compare frame timing under matched loads and build bounded, relative Perfetto traces from allowlisted observations.
+- Exercise inventory transfers and player state with generated sequences. These offline checks carry no release authority.
+
+Run `python -m unittest discover -s tests` from the repository root. For generated tests, install `hypothesis==6.165.11` in an isolated development environment. Set `COAPI_EXPANDED_QA=1` to run 500 examples per model. Retain the minimized failing sequence as a focused regression before changing the model.
+
 ## Everon 2.5.33 · In development
 
 - [Christmas infantry changes](releases/2.5.33.md) include a [carry limit example](coapi/framework/carry.py) with synthetic inventory tests.

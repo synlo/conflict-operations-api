@@ -40,13 +40,60 @@ def check_roster(baseline: Sequence[Pin], proposed: Sequence[Pin],
     expected[-1:-1] = extra.items()
     if list(actual.items()) != expected or next(reversed(actual)) != runtime:
         raise ValueError('provider order or version drift')
-    if (extra.keys() - parents.keys()) or (parents.keys() - actual.keys()):
+    changed = {k for k, v in revisions.items() if before[k] != v}
+    if (extra.keys() | changed) - parents.keys() or (parents.keys() - actual.keys()):
         raise ValueError('missing or unknown dependency record')
     seen = set()
     for uid in actual:
-        if set(parents.get(uid, ())) - seen:
+        declared = parents.get(uid, ())
+        if not isinstance(declared, (tuple, list)) or len(set(declared)) != len(declared):
+            raise ValueError('malformed or duplicate dependency')
+        if set(declared) - seen:
             raise ValueError('dependency absent or too late')
         seen.add(uid)
+
+
+def project_parents(project: bytes, uid: str, *, builtin: str = "58D0FB3206B6F859") -> list[str]:
+    """Decode a packed flat project stanza. Unrecognized declarations require review."""
+    text = project.decode("utf-8-sig")
+    if re.findall(r'(?m)^\s*GUID\s+"([A-F0-9]{16})"', text) != [uid]:
+        raise ValueError("provider identity mismatch")
+    sections = re.findall(r'(?m)^\s*Dependencies\s*\{([^{}]*)\}', text)
+    if len(sections) != 1 or not re.fullmatch(r'(?:\s*"[0-9A-F]{16}")*\s*', sections[0]):
+        raise ValueError("missing or ambiguous declaration")
+    entries = re.findall(r'"([A-F0-9]{16})"', sections[0])
+    if len(set(entries)) != len(entries):
+        raise ValueError("duplicate parent")
+    return [k for k in entries if k != builtin]
+
+
+def check_packages(baseline, proposed, old_digests, digests, declarations):
+    """Validate changed packages against an independently pinned (version, package, project) tuple.
+
+    A record is (version, package digest, raw project bytes, claimed external parents).
+    Unchanged packages require an identical trusted baseline. No release authority.
+    """
+    from hashlib import sha256
+    before, after = _pins(baseline), _pins(proposed)
+    for pins, hashes in ((before, old_digests), (after, digests)):
+        if pins.keys() != hashes.keys():
+            raise ValueError("unbound package")
+        for key, (version, package, project) in hashes.items():
+            if version != pins[key] or not all(re.fullmatch("[a-f0-9]{64}", v) for v in (package, project)):
+                raise ValueError("invalid package pin")
+    required = {k for k in after if old_digests.get(k) != digests[k]}
+    if required - declarations.keys() or declarations.keys() - after.keys():
+        raise ValueError("unverified package change")
+    parents = {}
+    for uid, (version, digest, raw, declared) in declarations.items():
+        if (version, digest, sha256(raw).hexdigest()) != digests[uid]:
+            raise ValueError("stale declaration")
+        parents[uid] = project_parents(raw, uid)
+        if parents[uid] != list(declared):
+            raise ValueError("dependency drift")
+    check_roster(baseline, proposed, [r for r in proposed if r[0] not in before],
+                 {k: v for k, v in proposed if k in before and v != before[k]}, parents)
+    return sorted(required)
 
 
 @dataclass(frozen=True)
