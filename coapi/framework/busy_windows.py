@@ -82,6 +82,58 @@ BANDS = ((10, 19), (20, 29), (30, 39), (40, 49), (50, 59), (60, 79), (80, 128))
 OBSERVATIONS = {"below45", "below60", "playerSeconds", "timeouts", "frames", "severe"}
 
 
+def session_pressure(windows):
+    """Report stable population bands for one boot. Histogram keys are tenths of FPS.
+
+    Never split a window crossing a population boundary across bands. A restart
+    starts a new list. No clock times, host names or user identifiers are needed.
+    """
+    if type(windows) is not list or len(windows) > 288:
+        raise ValueError("Expected at most one day per boot")
+    accepted = {}
+    previous = None
+    incomplete = crossed = 0
+    for row in windows:
+        if type(row) is not dict or set(row) != FIELDS | {"histogram", "missionAgeSeconds"}:
+            raise ValueError("Expected one aggregate per window")
+        age = row["missionAgeSeconds"]
+        if type(age) is not int or age < 0 or type(row["block"]) is not int:
+            raise ValueError("Missing session clock")
+        if previous and (previous[0] >= row["block"] or previous[1] >= age):
+            raise ValueError("Duplicate, out of order or mixed session")
+        previous = row["block"], age
+        if not _read([{key: row[key] for key in FIELDS}]):
+            incomplete += 1
+            continue
+        h = row["histogram"]
+        if (type(h) is not dict or not 0 < len(h) <= row["count"]
+                or any(type(k) is not int or not 0 <= k <= 10000
+                       or type(n) is not int or n < 1 for k, n in h.items())
+                or sum(h.values()) != row["count"]):
+            raise ValueError("Count or histogram drift")
+        low, high = row["ranges"]["players"]
+        for lo, hi in BANDS:
+            if lo <= low <= high <= hi:
+                samples, vehicles, characters = accepted.setdefault(f"{lo}-{hi}", ([], [], []))
+                samples.extend(k for k, n in h.items() for _ in range(n))
+                vehicles.append(row["ranges"]["activeVehicles"][1])
+                characters.append(row["ranges"]["aiChar"][1])
+                break
+        else:
+            crossed += 1
+    bands = {}
+    for key, (samples, vehicles, characters) in accepted.items():
+        samples.sort()
+        n = len(samples)
+        bands[key] = dict(windows=len(vehicles), samples=n, medianFps=round(median(samples)/10, 2),
+                          p10Fps=samples[(n-1)//10]/10,
+                          below60Pct=round(100*sum(x < 600 for x in samples)/n, 1),
+                          below45Pct=round(100*sum(x < 450 for x in samples)/n, 1),
+                          activeVehiclePeaks=[min(vehicles), max(vehicles)],
+                          activeCharacterPeaks=[min(characters), max(characters)])
+    return dict(bands=bands, incomplete=incomplete, crossedOrLow=crossed, causeProved=False)
+
+
 def _stratify(rows):
     if type(rows) is not list or len(rows) > 288:
         raise ValueError("Expected at most 24 hours per session")

@@ -55,6 +55,26 @@ class WorkloadChecks(unittest.TestCase):
 
 
 class PopulationChecks(unittest.TestCase):
+    def test_measure_one_boot_with_full_population_ranges(self):
+        from coapi.framework.busy_windows import session_pressure
+        a = self.series(3, histogram={450: 12, 600: 18})
+        a[1]["ranges"]["players"] = [29, 31]
+        a[2]["count"] = 29
+        report = session_pressure(a)
+        self.assertEqual((report["incomplete"], report["crossedOrLow"]), (1, 1))
+        band = report["bands"]["30-39"]
+        self.assertEqual((band["below60Pct"],band["below45Pct"]), (40., 0.))
+        self.assertEqual((band["samples"],band["medianFps"],band["p10Fps"]), (30,60.,45.))
+        self.assertFalse(report["causeProved"])
+
+    def test_mixed_boot_and_malformed_counts(self):
+        from coapi.framework.busy_windows import session_pressure
+        a = self.series(2, histogram={500: 30})
+        for change in (dict(missionAgeSeconds=0), dict(block=0), dict(histogram={500: 100000}),
+                       dict(histogram={True: 30}), dict(playerId="x")):
+            with self.assertRaises(ValueError):
+                session_pressure([a[0],dict(a[1],**change)])
+
     def compare(self, a, b, scope="a"*64):
         return compare_by_population(a,b,baseline_scope="a"*64,current_scope=scope)
 

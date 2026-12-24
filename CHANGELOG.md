@@ -1,5 +1,9 @@
 # Release notes
 
+## Everon 2.5.33 · In development
+
+- [Christmas infantry changes](releases/2.5.33.md) include a [carry limit example](coapi/framework/carry.py) with synthetic inventory tests.
+
 ## Everon 2.5.32 · Private testing
 
 - [Review the candidate changes](releases/2.5.32.md) and [compare busy sessions](coapi/framework/busy_windows.py) using aggregate data.
