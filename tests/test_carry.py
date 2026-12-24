@@ -1,5 +1,29 @@
 import unittest
-from coapi.framework.carry import Item, allow, count
+from coapi.framework.carry import BeltSample, Item, allow, count
+
+
+class BeltAccountingTest(unittest.TestCase):
+    def test_link_interrupt_fire_and_drop(self):
+        shots = 0
+        for sample in (BeltSample(0, 250, 0, 500, 0),
+                       BeltSample(0, 500, 0, 250, 0),
+                       BeltSample(60, 440, 0, 250, 0),
+                       BeltSample(60, 250, 0, 250, 190)):
+            sample.check(previous_fired=shots)
+            shots = sample.fired
+
+    def test_duplicates_and_lost_rounds(self):
+        for ground in (189, 191, 380):
+            with self.assertRaisesRegex(ValueError, "unaccounted"):
+                BeltSample(60, 250, 0, 250, ground).check()
+
+    def test_invalid_trial_does_not_pass_even_if_the_sum_matches(self):
+        for sample in (BeltSample(0, 750, 0, 0, 0), BeltSample(0, 250, True, 499, 0),
+                       BeltSample(0, 250, -1, 501, 0), BeltSample(0, 250, 0, 500, None)):
+            with self.assertRaises(ValueError):
+                sample.check()
+        with self.assertRaises(ValueError):
+            BeltSample(40, 210, 0, 500, 0).check(previous_fired=60)
 
 
 class CarryTest(unittest.TestCase):
