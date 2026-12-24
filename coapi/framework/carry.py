@@ -9,13 +9,14 @@ class Item:
     shots: int = 0
     contents: tuple[str, ...] = ()
     tube: bool = False
+    air_defense: bool = False
 
 
-def count(items: Mapping[str, Item], roots: tuple[str, ...]) -> int:
+def inventory_totals(items: Mapping[str, Item], roots: tuple[str, ...]) -> tuple[int, int]:
     """Walk containers once. Repeated references are common in inventory previews."""
     seen = set()
     stack = list(roots)
-    shots = 0
+    shots = air = 0
     while stack:
         key = stack.pop()
         if key in seen:
@@ -26,10 +27,20 @@ def count(items: Mapping[str, Item], roots: tuple[str, ...]) -> int:
         item = items[key]
         if type(item.shots) is not int or item.shots < 0 or (item.tube and item.shots > 1):
             raise ValueError("invalid shot count")
-        shots += item.shots
+        if type(item.air_defense) is not bool or (item.air_defense and not item.tube):
+            raise ValueError("expected an air defense tube")
+        if item.air_defense:
+            air += item.shots
+        else:
+            shots += item.shots
         if not item.tube:
             stack.extend(item.contents)
-    return shots
+    return shots, air
+
+
+def count(items: Mapping[str, Item], roots: tuple[str, ...]) -> int:
+    """Return only the RPG budget, independently of carried air defense."""
+    return inventory_totals(items, roots)[0]
 
 
 def allow(items: Mapping[str, Item], before: tuple[str, ...], after: tuple[str, ...],
@@ -37,7 +48,9 @@ def allow(items: Mapping[str, Item], before: tuple[str, ...], after: tuple[str, 
     """Evaluate both sides of a swap on their own carrier's latest inventory."""
     if type(limit) is not int or limit < 0:
         raise ValueError("invalid carry limit")
-    return count(items, after) <= max(limit, count(items, before))
+    old, old_air = inventory_totals(items, before)
+    new, new_air = inventory_totals(items, after)
+    return new <= max(limit, old) and new_air <= max(1, old_air)
 
 
 @dataclass(frozen=True)

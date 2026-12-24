@@ -2,6 +2,28 @@ import unittest
 from coapi.framework.carry import BeltSample, Item, allow, count
 
 
+class AirDefenseTests(unittest.TestCase):
+    def setUp(self):
+        self.items = {"aa1": Item(1, ("projectile",), True, True),
+                      "aa2": Item(1, (), True, True), "spent": Item(0, (), True, True),
+                      "spares": Item(2), "rpg": Item(1, (), True),
+                      "bag": Item(contents=("aa1", "spares"))}
+
+    def test_captured_launcher_and_nested_bags(self):
+        self.assertFalse(allow(self.items, ("bag",), ("bag", "aa2")))
+        self.assertTrue(allow(self.items, ("aa1",), ("aa2",)))
+        self.assertTrue(allow(self.items, ("aa1",), ("spent", "aa2")))
+
+    def test_independent_counts_and_repeated_references(self):
+        self.assertTrue(allow(self.items, (), ("bag", "rpg", "aa1")))
+        self.assertEqual(count(self.items, ("bag", "rpg")), 3)
+        self.assertFalse(allow({**self.items, "extra": Item(1)}, (), ("bag", "rpg", "extra")))
+
+    def test_invalid_aa(self):
+        with self.assertRaises(ValueError):
+            count({"bad": Item(1, air_defense=True)}, ("bad",))
+
+
 class BeltAccountingTest(unittest.TestCase):
     def test_link_interrupt_fire_and_drop(self):
         shots = 0
