@@ -23,6 +23,9 @@ ARTWORK = {
 }
 
 ALLOWED = {
+    "coapi/framework/carry.py",
+    "tests/test_carry.py",
+    "releases/2.5.33.md",
     "coapi/framework/support_ranking.py",
     "tests/test_support_ranking.py",
     "coapi/framework/round_exit.py",
