@@ -5,9 +5,94 @@ from statistics import median
 FIELDS = ("fps", "frameMinMs", "frameAvgMs", "frameMaxMs", "players", "aiChar", "activeVehicles",
           "frameMs", "gpuMs", "simulationMs", "renderMs", "workingSetMiB", "queueDepth",
           "inventoryTransactions", "vehiclesSpawned", "disconnects", "connections", "editorMs")
-EVENTS = {"gm-open", "gm-close", "deploy", "reconnect", "timeout", "vm-exception", "bad-resource",
+FAULTS = {"vm-exception", "bad-resource", "replication-layout", "script-compile", "unknown-class"}
+EVENTS = FAULTS | {"gm-open", "gm-close", "deploy", "reconnect", "timeout", "vm-exception", "bad-resource",
           "inventory", "vehicle-spawn", "queue-delay", "ai-admission", "clock-gap", "timeout-cluster"}
 BANDS = ((60, 30), (45, 15), (30, 10))
+
+
+class Signals:
+    """One constant-size trigger state per clock domain."""
+    def __init__(self, cadence):
+        self.cadence = cadence
+        self.starts, self.active, self.timeouts = {}, set(), []
+        self.last_fps = self.prev = None
+
+    def step(self, row):
+        t = row["second"]
+        if type(t) not in (int, float) or not math.isfinite(t) or (self.prev is not None and t < self.prev):
+            raise ValueError("invalid clock")
+        counters = {k: row[k] for k in FIELDS if row.get(k) is not None}
+        if any(type(v) not in (float, int) or not math.isfinite(v) or v < 0 for v in counters.values()):
+            raise ValueError("invalid metric")
+        self.prev = t
+        reasons = []
+        gap = False
+        if "fps" in counters:
+            if self.last_fps is not None and t-self.last_fps > self.cadence*1.5:
+                self.starts.clear()
+                self.active.clear()
+                self.timeouts.clear()
+                gap = True
+            self.last_fps = t
+            for level, duration in BANDS:
+                if counters["fps"] >= level:
+                    self.starts.pop(level, None)
+                    self.active.discard(level)
+                elif t-self.starts.setdefault(level, t) >= duration and level not in self.active:
+                    reasons.append("below-"+str(level))
+                    self.active.add(level)
+        if max(counters.get("frameMs", 0), counters.get("frameMaxMs", 0)) >= 250:
+            reasons.append("frame-stall")
+        event = row.get("event")
+        if event == "timeout":
+            self.timeouts = [x for x in self.timeouts if t-x <= 10][-2:] + [t]
+            if len(self.timeouts) == 3:
+                reasons.append("timeout-cluster")
+        if event in FAULTS or event in {"timeout-cluster", "queue-delay"}:
+            reasons.append(event)
+        return counters, event if event in EVENTS else None, gap, reasons
+
+
+def captures(stream, *, cadence=1, before=60, after=30, limit=8192):
+    """Yield bounded incident recordings. No files or raw rows retained for healthy periods."""
+    from collections import deque
+    if not (0 < cadence <= 10 and 0 < before <= 120 and 0 <= after <= 30 and 2 <= limit <= 8192):
+        raise ValueError("bounds")
+    signals, ring = Signals(cadence), deque(maxlen=limit)
+    session, trigger, end, dropped = None, None, None, None
+
+    def export():
+        trace = profile(list(ring), cadence=cadence, before=before, after=after)
+        trace["metadata"].update(triggerReasons=sorted(trigger),
+                                 sampleLimitReached=dropped is not None and dropped >= end-after-before,
+                                 incompleteRecovery=ring[-1]["second"] < end, authorizesRelease=False)
+        return trace
+
+    for row in stream:
+        if not row.get("session") or (session is not None and session != row["session"]):
+            raise ValueError("one clock domain per recording")
+        session = row["session"]
+        counters, event, gap, reasons = signals.step(row)
+        t = row["second"]
+        if end is not None and t > end:
+            yield export()
+            end = trigger = None
+        if end is None:
+            while ring and ring[0]["second"] < t-before:
+                ring.popleft()
+        if len(ring) == limit:
+            dropped = ring[0]["second"]
+        ring.append(dict(counters, session="owned", second=t, event=event))
+        if reasons:
+            if end is None:
+                end, trigger = t+after, set()
+            trigger.update(reasons)
+        if end is not None and t >= end:
+            yield export()
+            end = trigger = None
+    if end is not None:
+        yield export()
 
 
 def profile(rows, *, cadence=10, before=120, after=30):
@@ -17,49 +102,18 @@ def profile(rows, *, cadence=10, before=120, after=30):
         raise ValueError("bounded non-empty recording required")
     if len({r["session"] for r in rows}) != 1 or not rows[0]["session"]:
         raise ValueError("one clock domain per recording")
-    events, windows, starts, active, timeouts = [], [], {}, set(), []
-    last_fps = prev = None
+    events, windows = [], []
+    signals = Signals(cadence)
     origin = rows[0]["second"]
     for row in rows:
-        t = row["second"]
-        if type(t) not in (int, float) or not math.isfinite(t) or (prev is not None and t < prev):
-            raise ValueError("invalid clock")
-        prev = t
-        ts = round((t-origin)*1_000_000)
-        triggers = []
-        counters = {k: row[k] for k in FIELDS if row.get(k) is not None}
+        counters, event, gap, triggers = signals.step(row)
+        ts = round((row["second"]-origin)*1_000_000)
         for i, k in enumerate(FIELDS, 1):
-            if k not in counters:
-                continue
-            val = counters[k]
-            if type(val) not in (int, float) or not math.isfinite(val) or val < 0:
-                raise ValueError("invalid metric")
-            events.append(dict(ph="C", pid=1, tid=i, name=k, ts=ts, args={"value": val}))
-        if "fps" in counters:
-            if last_fps is not None and t-last_fps > cadence*1.5:
-                starts.clear()
-                active.clear()
-                timeouts.clear()
-                events.append(dict(ph="i", pid=1, tid=0, s="t", ts=ts, name="clock-gap", args={}))
-            last_fps = t
-            for level, duration in BANDS:
-                if counters["fps"] >= level:
-                    starts.pop(level, None)
-                    active.discard(level)
-                elif t-starts.setdefault(level, t) >= duration and level not in active:
-                    triggers.append("below-"+str(level))
-                    active.add(level)
-        if counters.get("frameMs", 0) >= 250 or counters.get("frameMaxMs", 0) >= 250:
-            triggers.append("frame-stall")
-        event = row.get("event")
-        if event in EVENTS:
-            events.append(dict(ph="i", pid=1, tid=0, s="t", ts=ts, name=event, args={}))
-            if event == "timeout":
-                timeouts = [x for x in timeouts if t-x <= 10] + [t]
-                if len(timeouts) == 3:
-                    triggers.append("timeout-cluster")
-            if event in {"bad-resource", "vm-exception", "timeout-cluster", "queue-delay"}:
-                triggers.append(event)
+            if k in counters:
+                events.append(dict(ph="C", pid=1, tid=i, name=k, ts=ts, args={"value": counters[k]}))
+        for name in ("clock-gap" if gap else None, event):
+            if name:
+                events.append(dict(ph="i", pid=1, tid=0, s="t", ts=ts, name=name, args={}))
         if not triggers:
             continue
         if not windows or ts-before*1000000 > windows[-1]["end"]:
@@ -74,7 +128,7 @@ def profile(rows, *, cadence=10, before=120, after=30):
         w["worstMs"] = max((x["args"]["value"] for x in part
                             if x["name"] in {"frameMs", "frameMaxMs"}), default=None)
         w["gaps"] = sum(x["name"] == "clock-gap" for x in part)
-        w["critical"] = bool(set(w["reasons"]) & {"below-30", "vm-exception", "bad-resource"})
+        w["critical"] = bool(set(w["reasons"]) & (FAULTS | {"below-30"}))
     return dict(traceEvents=events, displayTimeUnit="ms", metadata=dict(windows=windows,
                 clock="relative only", causeProved=False, rawPlayerDataIncluded=False))
 

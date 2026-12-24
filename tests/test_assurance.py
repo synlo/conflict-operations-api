@@ -3,8 +3,41 @@ import unittest
 from hashlib import sha256
 
 from coapi.framework import assurance as qa
-from coapi.framework.incident_windows import compare, profile
+from coapi.framework.incident_windows import captures, compare, profile
 from coapi.framework.provider_trials import check_packages, check_roster
+
+
+class DiagnosticEvents(unittest.TestCase):
+    def test_rolling_capture_is_bounded_and_strips_text(self):
+        samples = (dict(session="opaque", second=i, fps=70, player="nobody",
+                        frameMaxMs=270 if i in (100,101) else 20) for i in range(180))
+        trace, = captures(samples)
+        events = trace["traceEvents"]
+        self.assertEqual((events[0]["ts"],events[-1]["ts"]),(0,90000000))
+        self.assertNotIn("nobody",str(trace))
+        self.assertNotIn("opaque",str(trace))
+        self.assertEqual(trace["metadata"]["triggerReasons"],["frame-stall"])
+        self.assertFalse(trace["metadata"]["incompleteRecovery"])
+        self.assertFalse(trace["metadata"]["sampleLimitReached"])
+
+    def test_stream_limits_and_pressure(self):
+        def frames(n):
+            return [dict(session="one",second=i,fps=29) for i in range(n)]
+        self.assertEqual(list(captures(frames(10))),[])
+        trace, = captures(frames(12),limit=4)
+        self.assertTrue(trace["metadata"]["sampleLimitReached"])
+        self.assertTrue(trace["metadata"]["incompleteRecovery"])
+        self.assertIn("below-30",trace["metadata"]["triggerReasons"])
+        with self.assertRaises(ValueError):
+            list(captures(frames(1)+[dict(session="two",second=6)]))
+        with self.assertRaises(ValueError):
+            list(captures(frames(1),limit=20000))
+
+    def test_recorder_faults_start_critical_windows(self):
+        for code in ("script-compile", "unknown-class", "replication-layout"):
+            trace = profile([dict(session="one", second=100, event=code)])
+            self.assertTrue(trace["metadata"]["windows"][0]["critical"])
+            self.assertEqual(trace["traceEvents"][0]["name"], code)
 
 
 class Packages(unittest.TestCase):
