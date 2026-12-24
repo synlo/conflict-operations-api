@@ -79,11 +79,13 @@ def compare_replays(baseline, current):
     return dict(matched=not reasons, unmatchedFields=reasons, deltaPct=changes, liveCapacityProved=False)
 
 
-def sustained_pressure(samples):
+def sustained_pressure(samples, *, live_alerts=False):
     """Analyze one mission's anonymized ten-second observations in clock order."""
     if type(samples) is not list or len(samples) > 8640:
         raise ValueError("Expected at most one day of readings")
-    bands = ((60, 60), (45, 30), (35, 20))
+    if type(live_alerts) is not bool:
+        raise ValueError("Expected a boolean alert profile")
+    bands = ((60, 120), (45, 60), (30, 30)) if live_alerts else ((60, 60), (45, 30), (35, 20))
     last = None
     since = {}
     events = []
@@ -120,7 +122,7 @@ def sustained_pressure(samples):
         if level > current:
             current = level
             events.append(dict(second=time, belowFps=bands[level-1][0]))
-        if fps < 90:
+        if fps < (60 if live_alerts else 90):
             healthy = None
         elif healthy is None:
             healthy = time
