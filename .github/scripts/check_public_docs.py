@@ -23,6 +23,8 @@ ARTWORK = {
 }
 
 ALLOWED = {
+    "coapi/framework/round_exit.py",
+    "tests/test_round_exit.py",
     "coapi/framework/connection_windows.py",
     "coapi/framework/busy_windows.py",
     "tests/test_connection_windows.py",
