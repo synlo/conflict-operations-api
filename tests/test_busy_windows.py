@@ -1,6 +1,6 @@
 import unittest
 
-from coapi.framework.busy_windows import compare_windows
+from coapi.framework.busy_windows import compare_windows, compare_by_population
 from coapi.framework.frame_compare import sustained_pressure
 
 
@@ -52,3 +52,55 @@ class WorkloadChecks(unittest.TestCase):
         self.assertEqual(sustained_pressure(slow+clear, live_alerts=True)["transitions"],
                          [dict(second=240, belowFps=60), dict(second=310, recovered=True)])
         self.assertFalse(sustained_pressure(slow[:4]+slow[6:], live_alerts=True)["transitions"])
+
+
+class PopulationChecks(unittest.TestCase):
+    def compare(self, a, b, scope="a"*64):
+        return compare_by_population(a,b,baseline_scope="a"*64,current_scope=scope)
+
+    def series(self, count, **kw):
+        return [window(i,missionAgeSeconds=300*i,**kw) for i in range(count)]
+
+    def test_rates_and_missing_evidence(self):
+        a = self.series(6, below45=9, below60=15, severe=10, frames=1000000,
+                        playerSeconds=9000, timeouts=1)
+        b = self.series(6, fps=55)
+        report = self.compare(a,b)
+        match = report["bands"]["30-39"]["comparison"]
+        self.assertFalse(report["causeProved"])
+        self.assertEqual(match["baseline"]["below45Pct"], 30)
+        self.assertEqual(match["baseline"]["matchedTimeoutsPer100PlayerHours"], 40)
+        self.assertEqual(match["baseline"]["severePerMillionFrames"], 10)
+        self.assertIsNone(match["current"]["below60Pct"])
+        self.assertIsNone(match["current"]["matchedTimeoutsPer100PlayerHours"])
+        self.assertEqual(match["medianPairDeltaPct"]["median"], 10)
+        a[1]["frames"] = None
+        self.assertIsNone(self.compare(a,b)["bands"]["30-39"]["comparison"]["baseline"]["severePerMillionFrames"])
+
+    def test_disjoint_bands_age_and_reuse(self):
+        a, b = self.series(7), self.series(7)
+        a[0]["ranges"]["players"] = [29,30]
+        b[0]["ranges"]["players"] = [40,41]
+        b[6]["count"] = 28
+        r = self.compare(a,b)
+        self.assertEqual(r["mixedOrOutsideBands"],[1,0])
+        self.assertEqual(r["incompleteOrEmpty"],[0,1])
+        self.assertEqual(r["bands"]["30-39"]["pairs"],5)
+        self.assertIsNone(r["bands"]["30-39"]["comparison"])
+        self.assertEqual(r["bands"]["40-49"]["unmatchedCurrent"],1)
+        self.assertEqual(self.compare(a[1:2],b[5:6])["bands"]["30-39"]["pairs"],0)
+
+    def test_match_count_precedes_proximity(self):
+        a, b = self.series(2), self.series(2)
+        a[0]["ranges"]["aiChar"] = [100,140]
+        b[1]["ranges"]["aiChar"] = [119,140]
+        self.assertEqual(self.compare(a,b)["bands"]["30-39"]["pairs"], 2)
+
+    def test_fails_closed(self):
+        for a in [self.series(2, playerName="x"), self.series(2, below60=31),
+                  self.series(2, frames=1,severe=2), self.series(289),
+                  [window(1,missionAgeSeconds=30), window(2,missionAgeSeconds=50)]]:
+            with self.assertRaises(ValueError):
+                self.compare(a, [])
+        with self.assertRaises(ValueError):
+            self.compare([], [], "b"*64)
