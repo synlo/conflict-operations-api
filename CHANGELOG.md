@@ -1,5 +1,9 @@
 # Release notes
 
+## Everon 2.5.37 · Release candidate
+
+- [Event controls, Community Helpers and personal preferences](releases/2.5.37.md) with [example permission checks](coapi/framework/event_access.py).
+
 ## Everon 2.5.35
 
 - [Discord roles and Arsenal recovery](releases/2.5.35.md) includes a [verified roster reader](coapi/framework/verified_roster.py) for installations with no linked staff.
