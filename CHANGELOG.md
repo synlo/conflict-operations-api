@@ -1,5 +1,13 @@
 # Release notes
 
+## Everon 2.5.35
+
+- [Discord roles and Arsenal recovery](releases/2.5.35.md) includes a [verified roster reader](coapi/framework/verified_roster.py) for installations with no linked staff.
+
+## Everon 2.5.34
+
+- [Infantry support](releases/2.5.34.md)
+
 ## Everon 2.5.33 · In development
 
 - [Christmas infantry changes](releases/2.5.33.md) include a [carry limit example](coapi/framework/carry.py) with synthetic inventory tests.
