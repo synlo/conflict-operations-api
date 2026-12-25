@@ -1,6 +1,6 @@
 # Release notes
 
-## Everon 2.5.37 · Release candidate
+## Everon 2.5.37 · December 25, 2026
 
 - [Event controls, Community Helpers and personal preferences](releases/2.5.37.md) with [example permission checks](coapi/framework/event_access.py).
 
