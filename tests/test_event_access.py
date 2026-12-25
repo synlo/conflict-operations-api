@@ -18,8 +18,8 @@ class EventAccess(TestCase):
 
     def test_confirmation_binds_the_whole_selection(self):
         t = self.target
-        self.assertTrue(self.check(t, t, 8))
-        for seconds in (-1, True, 8.01, float("nan")):
+        self.assertTrue(self.check(t, t, 7.99))
+        for seconds in (-1, True, 8, 8.01, float("nan")):
             self.assertFalse(self.check(t, t, seconds))
         for change in (dict(actor_session="other"), dict(target_session="new"),
                        dict(faction="USSR"), dict(operation="restore"), dict(value="major")):

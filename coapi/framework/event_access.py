@@ -39,7 +39,7 @@ def confirm_rank(pending, current, elapsed, *, level, mask, issuer=None):
     """
     if not isinstance(current, Selection) or pending != current:
         return False
-    if type(elapsed) not in (int, float) or not 0 <= elapsed <= 8 or not isfinite(elapsed):
+    if type(elapsed) not in (int, float) or not 0 <= elapsed < 8 or not isfinite(elapsed):
         return False
     if not current.actor_session or not current.target_session or current.faction not in ("US", "USSR"):
         return False
