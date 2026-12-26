@@ -23,8 +23,14 @@ ARTWORK = {
 }
 
 ALLOWED = {
+    "coapi/framework/play_observations.py",
+    "tests/test_play_observations.py",
     "coapi/framework/carry.py",
     "coapi/framework/provider_trials.py",
+    "coapi/framework/assurance.py",
+    "coapi/framework/incident_windows.py",
+    "tests/test_assurance.py",
+    "tests/test_assurance_stateful.py",
     "tests/test_carry.py",
     "tests/test_provider_trials.py",
     "releases/2.5.33.md",

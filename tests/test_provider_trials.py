@@ -13,7 +13,9 @@ class RosterTest(unittest.TestCase):
     def test_valid_and_in_place_upgrade(self):
         check_roster(self.before, self.after, [self.a, self.b], {}, self.deps)
         new = (self.old[0], '1.1.0')
-        check_roster(self.before, [new, self.runtime], [], dict([new]), {})
+        with self.assertRaises(ValueError):
+            check_roster(self.before, [new, self.runtime], [], dict([new]), {})
+        check_roster(self.before, [new, self.runtime], [], dict([new]), {new[0]: []})
 
     def test_drift(self):
         for roster in (self.before, self.after + [self.a], self.after[::-1],
