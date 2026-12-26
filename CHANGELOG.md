@@ -2,6 +2,8 @@
 
 ## Development tools · In review
 
+- Compare factions by player-hours across independent sessions. Separate PvP, AI, friendly fire and suicide outcomes. Replay interval samples without mixing server generations. Missing evidence stays unknown.
+
 - Require fresh dependency records for revised providers, including the runtime. An empty list now differs from a missing declaration.
 - Check inherited catalog references, trace the tests affected by a change and reject stale evidence.
 - Compare frame timing under matched loads and build bounded, relative Perfetto traces from allowlisted observations.
