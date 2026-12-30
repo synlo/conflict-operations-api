@@ -1,5 +1,10 @@
 # Release notes
 
+## Everon 2.5.30 · Busy-session performance
+
+- [Read the player notes](releases/2.5.30.md) for the patrol changes and the live Kinetic checks.
+- [Compare client reports and server intervals](coapi/framework/frame_diagnostics.py) without counting missing samples as smooth frames.
+
 ## Everon 2.5.29 · Game Master streaming and deployment
 
 - [See the player notes](releases/2.5.29.md) for the editor loading changes, patrol scheduling and first deployment measurements.

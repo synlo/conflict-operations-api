@@ -14,12 +14,15 @@ def build(version, dest, revision="HEAD"):
                "game/everon/COExample_Balance.c", "game/everon/COExample_Checks.c",
                "coapi/framework/frame_compare.py", "examples/frame-blocks.json",
                "tests/test_frame_compare.py", f"releases/{version}.md", "releases/2.5.25.md"]
-    if version == "2.5.29":
+    if version == "2.5.30":
+        tracked.extend(["releases/2.5.29.md", "coapi/framework/frame_diagnostics.py",
+                        "tests/test_frame_diagnostics.py"])
+    if version in ("2.5.29", "2.5.30"):
         tracked.append("releases/2.5.28.md")
-    if version in ("2.5.28", "2.5.29"):
+    if version in ("2.5.28", "2.5.29", "2.5.30"):
         tracked.extend(["releases/2.5.27.md", "coapi/api/proofs.py", "coapi/community/links.py",
                         "coapi/framework/connection_windows.py", "tests/test_connection_windows.py"])
-    if version in ("2.5.27", "2.5.28", "2.5.29"):
+    if version in ("2.5.27", "2.5.28", "2.5.29", "2.5.30"):
         tracked.extend(["game/everon/COExample_Duty.c", "game/everon/COExample_FrameWindow.c",
                         "releases/2.5.26.md", "examples/frame_windows.py",
                         "tests/test_frame_windows.py"])

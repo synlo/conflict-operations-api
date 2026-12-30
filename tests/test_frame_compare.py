@@ -50,3 +50,19 @@ class Comparison(unittest.TestCase):
                       dict(extra="identity"), dict(p10Fps=float("nan")), dict(block=2)):
             with self.assertRaises(ValueError):
                 compare([dict(self.rows[0], **patch)] + self.rows[1:], self.rows)
+
+class PressureTests(unittest.TestCase):
+    def test_alert_once_and_recover(self):
+        from coapi.framework.frame_compare import sustained_pressure
+        trace = [dict(second=t,players=34,fps=33 if t < 200 else 94) for t in range(0,270,10)]
+        self.assertEqual(sustained_pressure(trace)["transitions"],
+                         [dict(second=140,belowFps=35),dict(second=260,recovered=True)])
+
+    def test_gap_warmup_and_no_players(self):
+        from coapi.framework.frame_compare import sustained_pressure
+        trace = [dict(second=t, players=0 if t == 150 else 6, fps=30) for t in [90,100,110,120,140,150,160]]
+        self.assertEqual(sustained_pressure(trace),dict(transitions=[],gaps=1,openLevel=0))
+        with self.assertRaises(ValueError):
+            sustained_pressure(trace + trace)
+        with self.assertRaises(ValueError):
+            sustained_pressure([dict(trace[0], name="unwanted")])

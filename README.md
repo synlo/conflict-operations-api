@@ -92,7 +92,7 @@ Use the [Workshop changelog](https://reforger.armaplatform.com/workshop/214D2C8E
 
 # Conflict Operations Framework
 
-**Everon game updates** · [2.5.29 release notes](releases/2.5.29.md) · [Enforce Script and Workbench files](game/everon/README.md) · [Compare server FPS](coapi/framework/frame_compare.py)
+**Everon game updates** · [2.5.30 release notes](releases/2.5.30.md) · [Enforce Script and Workbench files](game/everon/README.md) · [Compare server FPS](coapi/framework/frame_compare.py)
 
 [Framework history](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
 
