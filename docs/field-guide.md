@@ -1,4 +1,6 @@
-# From a missing preview to a verified package
+[Conflict Operations](../README.md) / Diagnostics
+
+# From a duplicate vehicle to a verified package
 
 A menu displays the same transport twice after an update. The row count alone cannot tell you whether two variants are intentional. Start with the resources behind those rows.
 
@@ -39,11 +41,11 @@ python -m coapi verify downloaded.zip receipt.json 0.5.2 "$revision"
 
 These shell examples expect an existing build and its independently retrieved copy. Use a clean checkout and keep the original receipt in a trusted location. The hash detects changes to the bytes. It cannot identify who published a file. If verification fails, keep the previous deployment active and resolve the mismatch first.
 
-For the six new commands, exit code 0 means the requested check completed without a flag. Code 1 denotes findings, a log regression or a receipt mismatch. Code 2 means the input needs attention.
+For `inspect`, `compare`, `triage`, `review-plan`, `stamp` and `verify`, exit code 0 means the requested check completed without a flag. Code 1 denotes findings, a log regression or a receipt mismatch. Code 2 means the input needs attention.
 
 ## Learn from the incident
 
-Record a short, redacted observation with `python -m coapi record`. Include the build, the tested action, the observation and what remains unknown. Search for the signature before repeating a costly experiment. Review [the local API](operations.md#local-api) and [OpenAPI document](openapi.json) to connect your own tools.
+Initialize a [local notebook](ai.md#keep-a-local-notebook), then record a short, redacted observation with `python -m coapi record`. Include the build, the tested action, the observation and what remains unknown. Search for the signature before repeating a costly experiment. Review [the local API](operations.md#local-api) and [OpenAPI document](openapi.json) to connect your own tools.
 
 ## Trust boundaries
 

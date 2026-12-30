@@ -1,0 +1,54 @@
+name: Gameplay report
+description: Report a problem joining or playing Conflict Operations on Everon.
+title: "[Everon] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This report is public.** Leave out player names, account IDs, private conversations, link codes and raw logs. For moderation or sensitive reports, open a private ticket in [Discord](https://discord.gg/JhcPQbXdEB).
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where did you play?
+      options:
+        - PC
+        - Xbox
+        - PlayStation
+        - Other or unknown
+    validations:
+      required: true
+  - type: dropdown
+    id: phase
+    attributes:
+      label: When did it happen?
+      options:
+        - Joining or downloading
+        - Deployment, loadouts or respawn
+        - Infantry or weapons
+        - Vehicle or logistics
+        - Objectives or radio coverage
+        - Game Master or menus
+        - Performance or connection
+        - Match end or reconnect
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: context
+    attributes:
+      label: Approximate date, time zone and location in the match
+      placeholder: Around 8 PM Mountain on Saturday, near Morton in a truck
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: What did you do just before it happened?
+      description: Include controller or mouse, vehicle and seat, weather or menu if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What did you expect and what happened instead?
+      description: Mention how often it happened, whether anyone else saw it and whether rejoining helped.
+    validations:
+      required: true

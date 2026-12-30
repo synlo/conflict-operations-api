@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="48" viewBox="0 0 176 48">
+  <title>Play Everon</title>
+  <rect width="176" height="48" rx="5" fill="#fac57c"/>
+  <g fill="none" stroke="#101c1b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(13 12)"><circle cx="12" cy="12" r="10"/><path d="M9 9l9-3-3 9-9 3zM9 9l6 6"/></g>
+    <path d="M151 28l8-8m-8 0h8v8"/>
+  </g>
+  <text x="46" y="29.5" fill="#101c1b" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold">Play Everon</text>
+</svg>
