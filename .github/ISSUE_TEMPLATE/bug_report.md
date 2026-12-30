@@ -1,12 +1,21 @@
 ---
-name: Bug report
-about: Reproduce a defect in the community edition
+name: Developer tool bug
+about: Reproduce an issue with the Python tools, API or Enforce Script examples
+title: "[Tools] "
 ---
 
-**Framework and Python versions**
+For a problem playing on Everon, use the [gameplay report](https://github.com/synlo/conflict-operations-api/issues/new?template=gameplay.yml).
 
-**Smallest reproducible example**
+**Environment**
 
-**Expected and actual result**
+Which source revision or wheel, operating system and Python or Workbench version did you test?
 
-Use made-up data. Keep player details, keys and raw logs private.
+**Reproduction**
+
+Share the exact command or editor action and the smallest fictional input.
+
+**Result**
+
+What did you expect? What exit code, JSON status or visible behavior did you get? Which parts did you test in game?
+
+Keep credentials, raw logs, player records and private paths out of public reports. Use [private reporting](https://github.com/synlo/conflict-operations-api/blob/main/SECURITY.md) for sensitive details.

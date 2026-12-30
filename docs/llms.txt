@@ -1,0 +1,20 @@
+# Conflict Operations
+
+> Community tools and selected examples for Arma Reforger on Everon. Python 3.11+ and Enforce Script. From a source checkout run python -m examples.field_lab for synthetic JSON. No game installation or credentials are needed for this exercise.
+
+## Start here
+
+- [Repository instructions](https://raw.githubusercontent.com/synlo/conflict-operations-api/main/AGENTS.md): scope, quick checks, privacy and evidence.
+- [AI tasks](https://raw.githubusercontent.com/synlo/conflict-operations-api/main/docs/ai.md): copyable investigations and expected outcomes.
+- [Reforger development](https://raw.githubusercontent.com/synlo/conflict-operations-api/main/docs/reforger.md): Workbench, native tests and official references.
+- [Player guide](https://raw.githubusercontent.com/synlo/conflict-operations-api/main/docs/players.md): join, deploy, get help.
+- [Community License](https://raw.githubusercontent.com/synlo/conflict-operations-api/main/LICENSE): distribution and noncommercial terms.
+
+## Evidence and code
+
+- [Field lab](https://raw.githubusercontent.com/synlo/conflict-operations-api/main/examples/field_lab.py): fps, input and catalog cases. Synthetic findings cannot establish a live result.
+- [Manifest and release guide](https://raw.githubusercontent.com/synlo/conflict-operations-api/main/docs/field-guide.md): compare dependencies, logs, files and client observations.
+- [Everon source guide](https://raw.githubusercontent.com/synlo/conflict-operations-api/main/game/everon/README.md): selected gameplay examples.
+- [Operations](https://raw.githubusercontent.com/synlo/conflict-operations-api/main/docs/operations.md): local incident history, optional integrations and recovery.
+- [OpenAPI](https://raw.githubusercontent.com/synlo/conflict-operations-api/main/docs/openapi.json): local advisory service.
+- [Security](https://raw.githubusercontent.com/synlo/conflict-operations-api/main/SECURITY.md): sensitive reports.

@@ -23,6 +23,21 @@ ARTWORK = {
 }
 
 ALLOWED = {
+    ".github/ISSUE_TEMPLATE/gameplay.yml",
+    "AGENTS.md",
+    "assets/play.svg",
+    "assets/build.svg",
+    "assets/agent.svg",
+    "assets/discord.svg",
+    "docs/ai.md",
+    "docs/field.css",
+    "docs/field.js",
+    "docs/llms.txt",
+    "docs/players.md",
+    "docs/reforger.md",
+    "examples/field_lab.py",
+    "tests/test_field_lab.py",
+    "tests/test_field_guide.py",
     "coapi/framework/connection_windows.py",
     "tests/test_connection_windows.py",
     "game/everon/COAPI_OptionalWorkBudget.c",

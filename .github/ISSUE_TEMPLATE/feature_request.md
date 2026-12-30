@@ -1,10 +1,16 @@
 ---
 name: Feature request
-about: Suggest an improvement
+about: Propose a change to Everon, the community tools or the documentation
 ---
 
-**What task is difficult?**
+**Who would use this?**
 
-**What should change?**
+Describe one task that is awkward today. Include the platform or tool.
 
-**How could another community test it?**
+**What would change?**
+
+Walk through the smallest useful improvement from the user's perspective.
+
+**How would we know it works?**
+
+Give one example that should work and one case that should stay unchanged. Use fictional data and leave out player details.

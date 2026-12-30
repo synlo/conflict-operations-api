@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="48" viewBox="0 0 176 48">
+  <title>Workbench</title>
+  <rect width="176" height="48" rx="5" fill="#192725"/>
+  <g fill="none" stroke="#fac57c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(13 12)"><path d="M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5"/></g>
+    <path d="M151 28l8-8m-8 0h8v8"/>
+  </g>
+  <text x="46" y="29.5" fill="#f4f1e8" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold">Workbench</text>
+</svg>

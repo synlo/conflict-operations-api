@@ -1,0 +1,132 @@
+/* A dark map table and warm field paper, using installed fonts only. */
+:root {
+  --ink: #121c1c;
+  --panel: #202e2c;
+  --paper: #f4f1e8;
+  --sand: #f5bd72;
+  --muted: #c4cec7;
+  --green: #215443;
+  --rule: #c7c9bc;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 system-ui, sans-serif }
+.wrap { width: min(1160px, 90%); margin-inline: auto }
+h1,h2,h3,p,figure,pre { margin: 0 }
+h1,h2,h3 { line-height: 1.09; letter-spacing: -.045em }
+h1 { font-size: clamp(3.5rem, 5.6vw, 5.2rem); margin-block: .25em }
+h1 em { color: var(--sand); font-style: normal }
+h2 { font-size: clamp(2rem,4vw,3rem) }
+h3 { font-size: clamp(1.4rem,2.5vw,1.65rem); letter-spacing: -.03em }
+p { max-width: 65ch; text-wrap: pretty }
+a { color: var(--green); font-weight: 650; text-underline-offset: .24em }
+a:hover { text-decoration-thickness: 2px }
+a, button, input { -webkit-tap-highlight-color: transparent }
+:focus-visible { outline: 3px solid #d48224; outline-offset: 5px }
+.skip { position: absolute; left: 1rem; top: -10rem; padding: .5rem; background: white; z-index: 1 }
+.skip:focus { top: 1rem }
+header, .cover, #demo, footer { background: var(--ink); color: var(--paper) }
+header { border-bottom: 1px solid #39433f }
+nav, .actions, .row, .choices, .terminal, figcaption { display: flex; align-items: center }
+nav { padding-block: 18px; gap: 30px; font-size: .9rem }
+nav a { color: var(--paper); text-decoration: none }
+nav a:hover, .quiet:hover, footer a:hover, .source:hover { color: var(--sand) }
+.brand { display: inline-flex; align-items: center; gap: 12px; margin-right: auto; font-size: 1.1rem; letter-spacing: -.035em; font-weight: 800 }
+.brand svg { color: var(--sand) }
+.github { border-left: 1px solid #54605a; padding-left: 28px }
+.cover {
+  background-image: linear-gradient(90deg,transparent 55%,#131d1d), linear-gradient(#738e7910 1px,transparent 1px),linear-gradient(90deg,#738e7910 1px,transparent 1px);
+  background-size: auto, 38px 38px, 38px 38px;
+}
+.intro { display: grid; grid-template-columns: 4fr 5fr; gap: 5%; align-items: center; padding-block: clamp(38px,5.2vw,76px) }
+.intro p:not(.kicker), #demo h2+p, footer h2+p { color: var(--muted); margin-top: 16px }
+.intro p:not(.kicker) { max-width: 42ch; font-size: 1.1rem }
+.kicker, figcaption { text-transform: uppercase; font: bold .75rem/1.5 var(--mono); letter-spacing: .12em; color: var(--sand) }
+.actions { gap: 24px; flex-wrap: wrap; margin-top: 28px; font-size: .95rem }
+.button { background: var(--sand); color: var(--ink); display: inline-flex; align-items: center; gap: 20px; padding: 13px 20px; border-radius: 4px; font-weight: 750; text-decoration: none }
+.button:hover { background: var(--paper); color: var(--ink) }
+.quiet, footer a { color: var(--paper) }
+figure { position: relative; border: 1px solid #56625b; box-shadow: 0 15px 42px #070e0d55 }
+figure::before, figure::after { content: ""; position: absolute; width: 18px; height: 18px; border: 2px solid var(--sand); pointer-events: none }
+figure::before { top: -4px; left: -4px; border-width: 2px 0 0 2px }
+figure::after { bottom: -4px; right: -4px; border-width: 0 2px 2px 0 }
+img { display: block; width: 100%; height: auto }
+figcaption { justify-content: space-between; padding: 9px 15px; background: var(--panel); color: var(--muted); font-size: .68rem }
+section.wrap, #demo, footer { padding-block: clamp(42px,5vw,70px) }
+section.wrap .kicker { color: var(--green) }
+.kicker { margin-bottom: 16px }
+.routes { display: grid; grid-template-columns: repeat(3,1fr); margin-top: 24px }
+.routes article { display: flex; flex-direction: column; padding-inline: min(3.1vw,48px); border-left: 1px solid var(--rule) }
+.routes article:first-child { padding-left: 0; border: 0 }
+.routes article:last-child { padding-right: 0 }
+.routes p { font-size: 1rem; color: #43504a; margin: 14px 0 22px }
+.routes a, .source { font-size: .95rem; margin-top: auto }
+#demo { background-color: #142120 }
+.choices { gap: 7px; flex-wrap: wrap; margin-top: 24px }
+button { cursor: pointer; padding: 10px 14px; border: 1px solid #65746d; border-radius: 4px; background: transparent; color: var(--paper); font: 650 .92rem/1.45 system-ui, sans-serif }
+button:hover { border-color: var(--sand); color: var(--sand) }
+button[aria-pressed=true] { color: var(--ink); background: var(--sand); border-color: var(--sand) }
+.lab { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 5%; align-items: center; margin-top: 18px; padding: clamp(20px,3vw,38px); background: var(--panel); border: 1px solid #465753; border-radius: 6px }
+.lab p { margin-top: 14px; font-size: 1rem; color: var(--muted) }
+.lab > * { min-width: 0 }
+.lab button[aria-pressed=true] { color: var(--paper); background: #415e50; border-color: #8eaa96 }
+.result { background: #101918; padding: 24px; border-left: 3px solid #92b29c }
+.metric { display: grid; grid-template-columns: 1fr auto 4em; gap: 12px; align-items: center; padding-block: 8px; border-bottom: 1px solid #34423d; font-size: .93rem }
+.metric span, .metric b, code, pre { font-family: var(--mono) }
+.metric b { text-align: right; color: #a6ddba }
+.metric+.metric b, .result code { color: var(--sand) }
+.result code { display: block; font-size: .95rem; margin-bottom: 8px; overflow-wrap: anywhere }
+.terminal { grid-column: 1/-1; padding-top: 17px; border-top: 1px solid #53635c; gap: 10px; justify-content: space-between; font-size: .9rem }
+.terminal code { overflow-wrap: anywhere; white-space: pre-wrap }
+.terminal code::before { content: "$ "; color: var(--sand) }
+.terminal button { min-width: 82px; padding-block: 7px }
+.source { display: inline-block; margin-top: 20px; color: var(--paper) }
+.row { justify-content: space-between; flex-wrap: wrap; gap: 20px }
+#filter { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: .9rem; font-weight: 650 }
+input { width: 225px; max-width: 100%; padding: 12px; border-radius: 4px; background: #fffcf5; border: 1px solid #728177; color: var(--ink); font: 1rem system-ui,sans-serif }
+#match { margin-top: 20px; color: #455e53; font-size: .9rem }
+#resources { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0 5%; padding: 0; margin: 26px 0 0 }
+#resources li { display: flex; border-top: 1px solid var(--rule) }
+#resources a { display: grid; width: 100%; grid-template-columns: 95px 1fr auto; align-items: baseline; gap: 14px; color: var(--ink); padding: 17px 0; text-decoration: none; font-size: 1rem }
+#resources a:hover { text-decoration: underline; color: var(--green) }
+#resources a::after { content: "↗"; color: var(--green) }
+#resources span { text-transform: uppercase; font: bold .75rem var(--mono); letter-spacing: .05em; color: var(--green) }
+footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px }
+footer .actions { margin-top: 0 }
+footer small { width: 100%; border-top: 1px solid #465048; padding-top: 24px; color: var(--muted) }
+@media (max-width: 880px) {
+  .intro { grid-template-columns: 1fr 1fr; gap: 30px }
+  h1 { font-size: 6.5vw }
+  nav { gap: 18px }
+  .github { padding-left: 18px }
+  #resources { grid-template-columns: 1fr }
+  .lab { grid-template-columns: 1fr; gap: 20px }
+}
+@media (max-width: 730px) {
+  nav { flex-wrap: wrap; gap: 14px 24px; font-size: .85rem }
+  .brand { width: 100% }
+  .github { border: 0; padding: 0; margin-left: auto }
+  .intro { grid-template-columns: 1fr; padding-block: 30px 40px }
+  h1 { font-size: clamp(2.85rem,11vw,4rem) }
+  .intro p:not(.kicker) { font-size: 1rem }
+  figure { order: -1 }
+  figcaption { font-size: .62rem; letter-spacing: .06em; padding-inline: 10px }
+  .routes { grid-template-columns: 1fr; gap: 24px }
+  .routes article { border: 0; padding: 22px 0 0; border-top: 1px solid var(--rule) }
+  .routes article:first-child { padding-top: 0 }
+  .routes p { margin: 10px 0 12px }
+  .actions { gap: 18px }
+  .choices button { padding-inline: 10px; font-size: .84rem }
+  #resources a { grid-template-columns: 1fr auto; gap: 5px }
+  #resources span { grid-column: 1/-1 }
+  .result { padding: 16px }
+  .metric { grid-template-columns: 1fr auto; gap: 2px }
+  .metric strong { grid-column: 1/-1 }
+  .terminal { flex-wrap: wrap }
+}
+@media (max-width: 390px) {
+  nav { gap: 12px; font-size: .8rem }
+  figcaption span { display: none }
+  .button { gap: 10px; padding-inline: 14px }
+}
