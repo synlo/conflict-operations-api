@@ -1,8 +1,8 @@
 [Conflict Operations](../README.md) / Players
 
-# Your first deployment on Everon
+# Join Conflict Operations in Arma Reforger
 
-**1989 · US vs USSR · Crossplay**
+**Everon 1989 · US vs USSR · PC, Xbox and PlayStation crossplay**
 
 On Everon, getting your squad and its supplies to the front matters as much as taking the next objective. Start with the default kit. You can change gear once you reach a friendly arsenal.
 
@@ -15,7 +15,7 @@ On Everon, getting your squad and its supplies to the front matters as much as t
 3. **Deploy.** Pick US or USSR, join a squad and choose **Default** at an available spawn. At a friendly arsenal, you can collect a saved kit for free if you meet the rank requirements.
 4. **Check the map.** Ask your squad which objective needs reinforcements. For island operations, either associated coastal tower can provide the radio link. Build a return antenna on the island to support deployment and supplies.
 
-Use the in-game objective display for the current round's victory conditions. GitHub versions cover the tools and selected source examples. You can leave those downloads to developers.
+The [2.5.44 Workshop notes](https://reforger.armaplatform.com/workshop/214D2C8E8B057F3C/changelog) describe three island main objectives, coastal radio routes and opposing HQ starts. Use the in-game objective display for the current round's victory conditions. GitHub versions cover the tools and selected source examples. You can leave those downloads to developers.
 
 ## Fix a rough start
 
@@ -32,7 +32,7 @@ Use the in-game objective display for the current round's victory conditions. Gi
 
 ## Link Discord if you want to
 
-Playing does not require a link. In the [community Discord](https://discord.gg/JhcPQbXdEB), open **#how-to-link** and choose **Link Game Account**. Enter the private code under **Link Discord** on the deployment map. Never post it in an issue, chat or screenshot. [More linking options](../releases/2.5.28.md#link-discord-from-the-deployment-map)
+Playing does not require a link. In the [community Discord](https://discord.gg/JhcPQbXdEB), open **#how-to-link** and choose **Link Game Account**. If the server offers the `/link` command, you can request the code there as well. Enter it under **Link Discord** on the deployment map and select **Connect**. Never post it in an issue, chat or screenshot. [More linking options](../releases/2.5.28.md#link-discord-from-the-deployment-map)
 
 ## Help us reproduce a bug
 

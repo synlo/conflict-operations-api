@@ -4,6 +4,8 @@
 
 A menu displays the same transport twice after an update. The row count alone cannot tell you whether two variants are intentional. Start with the resources behind those rows.
 
+For gameplay diagnostics, see [native testing in Enfusion](native-testing.md). Run `python -m examples.patrol_trace` to try the [offline patrol exercise](ai.md#track-a-patrol-that-disappeared).
+
 ## Reproduce the problem
 
 Run these commands from the repository root with Python 3.11 or later. The example IDs and byte counts are synthetic.

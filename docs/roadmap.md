@@ -1,5 +1,9 @@
 # Community roadmap
 
+**On the main branch** · [Arma Reforger field notes](native-testing.md) and [an offline patrol exercise](../examples/patrol_trace.py) cover AI activation, including a case the original tracker missed.
+
+**Next checks** · Follow each early deferral until the same patrol spawns, identify which mounted weapon sends the firing event, and compare matched server workloads. Track authenticated staff actions separately from panel diagnostics.
+
 **0.5.2** · [Connect Discord to a game account and measure returns after disconnects](../releases/2.5.28.md).
 
 **0.5.1** · [Match server FPS by workload and try the game code](../game/everon/README.md).

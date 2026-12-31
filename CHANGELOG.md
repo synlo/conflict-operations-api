@@ -1,5 +1,10 @@
 # Release notes
 
+## Unreleased · Arma Reforger testing tools
+
+- [Replay an AI patrol trace](examples/patrol_trace.py) offline. Compare missed observations, late spawns and a disabled system in the [interactive field lab](https://synlo.github.io/conflict-operations-api/#patrol).
+- [Read the private 2.5.57 field notes](docs/native-testing.md) on campaign initialization, M270 servicing, firing events, staff input and server performance. These notes describe tests of a private build.
+
 ## Everon 2.5.29 · Game Master streaming and deployment
 
 - [See the player notes](releases/2.5.29.md) for the editor loading changes, patrol scheduling and first deployment measurements.

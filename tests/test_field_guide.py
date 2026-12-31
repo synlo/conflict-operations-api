@@ -6,7 +6,7 @@ import unittest
 from urllib.parse import parse_qs, urlsplit
 from xml.etree import ElementTree
 
-from examples import field_lab
+from examples import field_lab, patrol_trace
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "https://github.com/synlo/conflict-operations-api/"
@@ -77,6 +77,16 @@ class PublicGuide(unittest.TestCase):
                     self.assertTrue(target.resolve().is_relative_to(ROOT))
                     self.assertTrue(target.exists(), target)
 
+    def test_shared_lab_links_refer_to_selectable_cases(self):
+        page = Page((ROOT / "docs/index.html").read_text(encoding="utf-8"))
+        prefix = "https://synlo.github.io/conflict-operations-api/#"
+        targets = set()
+        for name in ("README.md", "docs/ai.md", "docs/native-testing.md", "CHANGELOG.md"):
+            prose = (ROOT / name).read_text(encoding="utf-8")
+            targets.update(re.findall(re.escape(prefix) + r"([a-z-]+)", prose))
+        self.assertTrue({"patrol", "input"}.issubset(targets))
+        self.assertFalse(targets - {"demo"} - set(page.controls))
+
     def test_navigation_icons_are_standalone(self):
         for name in ("play", "build", "agent", "discord"):
             svg = ElementTree.parse(ROOT / f"assets/{name}.svg")
@@ -97,6 +107,8 @@ class PublicGuide(unittest.TestCase):
         }
         expected.update({key: value for key, value in field_lab.input_checks().items()
                          if key != "nextCheck"})
+        for key, case in patrol_trace.sample_cases().items():
+            expected["disabledAI" if key == "disabled" else key] = case["status"]
         self.assertEqual(set(page.views), set(expected))
         for name, verdict in expected.items():
             self.assertIn(verdict, page.views[name])

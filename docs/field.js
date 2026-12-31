@@ -2,7 +2,7 @@
 const panels = document.querySelectorAll(".lab");
 const selector = document.getElementById("selector");
 
-function group(element, select) {
+function group(element, select, onClick = () => {}) {
   const buttons = element.querySelectorAll("button");
   function activate(button) {
     for (const other of buttons) {
@@ -10,14 +10,37 @@ function group(element, select) {
     }
     select(button);
   }
-  for (const button of buttons) button.addEventListener("click", () => activate(button));
+  for (const button of buttons) button.addEventListener("click", () => {
+    activate(button);
+    onClick(button);
+  });
   activate(element.querySelector('[aria-pressed="true"]'));
   element.hidden = false;
+  return activate;
 }
 
-group(selector, button => {
+const showCase = group(selector, button => {
   for (const panel of panels) panel.hidden = panel.id !== button.getAttribute("aria-controls");
+}, button => {
+  const hash = "#" + button.getAttribute("aria-controls");
+  if (location.hash !== hash) history.pushState(null, "", hash);
 });
+
+// A direct case link should leave all four case buttons in reach.
+function restoreCase() {
+  const id = location.hash.slice(1);
+  const button = Array.from(selector.querySelectorAll("button")).find(
+    item => item.getAttribute("aria-controls") === id
+  );
+  if (button) {
+    showCase(button);
+    document.getElementById("demo").scrollIntoView();
+  } else if (!id || id === "demo") {
+    showCase(selector.querySelector("button"));
+  }
+}
+window.addEventListener("hashchange", restoreCase);
+window.addEventListener("pageshow", restoreCase);
 
 for (const panel of panels) {
   group(panel.querySelector(".choices"), button => {
@@ -56,7 +79,7 @@ function search() {
   const words = filter.value.toLowerCase().trim().split(/\s+/);
   let count = 0;
   for (const entry of links) {
-    const text = entry.textContent.toLowerCase();
+    const text = (entry.textContent + " " + (entry.dataset.keywords || "")).toLowerCase();
     entry.hidden = !words.every(word => text.includes(word));
     if (!entry.hidden) count++;
   }
