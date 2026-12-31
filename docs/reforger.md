@@ -1,10 +1,12 @@
 [Conflict Operations](../README.md) / Mod development
 
-# From a gameplay question to a Workbench test
+# Arma Reforger modding with Enfusion Workbench
 
 Start with a small, isolated addon. A player says a faction switch was rejected, a vehicle appeared twice or the game stuttered. Each question needs a different observation. Use the public examples to narrow it down before you load a full mission.
 
 [Official samples](https://github.com/BohemiaInteractive/Arma-Reforger-Samples) · [Reforger Script API](https://community.bistudio.com/wikidata/external-data/arma-reforger/ArmaReforgerScriptAPIPublic/index.html) · [Offline AI tasks](ai.md) · [Python field guide](field-guide.md)
+
+[Read the native test results](native-testing.md) for three common surprises in Arma Reforger. A loaded patrol may never run, a shot can leave no callback and a visible control can lack a player owner.
 
 ## Run your first check
 

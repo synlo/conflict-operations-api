@@ -1,4 +1,4 @@
-# Conflict Operations
+# Arma Reforger Modding & Server QA Framework · Conflict Operations
 
 > Community tools and selected examples for Arma Reforger on Everon. Python 3.11+ and Enforce Script. From a source checkout run python -m examples.field_lab for synthetic JSON. No game installation or credentials are needed for this exercise.
 
@@ -12,6 +12,8 @@
 
 ## Evidence and code
 
+- [Native testing notes](https://raw.githubusercontent.com/synlo/conflict-operations-api/main/docs/native-testing.md): private 2.5.57 observations, scope and replication steps for patrols, vehicle firing, staff controls and server FPS.
+- [Patrol trace](https://raw.githubusercontent.com/synlo/conflict-operations-api/main/examples/patrol_trace.py): run python -m examples.patrol_trace to match synthetic decisions by site, generation and time.
 - [Field lab](https://raw.githubusercontent.com/synlo/conflict-operations-api/main/examples/field_lab.py): fps, input and catalog cases. Synthetic findings cannot establish a live result.
 - [Manifest and release guide](https://raw.githubusercontent.com/synlo/conflict-operations-api/main/docs/field-guide.md): compare dependencies, logs, files and client observations.
 - [Everon source guide](https://raw.githubusercontent.com/synlo/conflict-operations-api/main/game/everon/README.md): selected gameplay examples.

@@ -8,6 +8,7 @@ This checkout contains public Python tools, fictional inputs, selected Enforce S
 | --- | --- | --- |
 | Duplicate or missing item | [Manifest inspector](coapi/server/inspector.py) | `python -m examples.field_lab --case catalog` |
 | A button appears to do nothing | [Client and server observations](coapi/framework/release.py) | `python -m examples.field_lab --case input` |
+| Patrols appear late or disappear | [Native patrol decisions](docs/native-testing.md) | `python -m examples.patrol_trace` |
 | Performance changed | [Workload matching](coapi/framework/frame_compare.py) | `python -m examples.field_lab --case fps` |
 | Disconnect or return | [Session counters](coapi/framework/connection_windows.py) | `python -m unittest discover -s tests -p "test_connection_windows.py"` |
 | Workbench log comparison | [Log categories](coapi/workbench/report.py) | `python -m unittest discover -s tests -p "test_operations.py"` |
@@ -16,7 +17,7 @@ This checkout contains public Python tools, fictional inputs, selected Enforce S
 
 ## Reproduce and verify
 
-1. Check the working tree and record the revision you tested. Preserve unrelated local edits. Use Python 3.11+ from the repository root. The core examples use the standard library.
+1. Check the working tree and record the revision you tested. Compare the selected checkout, version and addon list with the inputs to the run before reusing a result. Preserve unrelated local edits. Use Python 3.11+ from the repository root. The core examples use the standard library.
 2. Reproduce one symptom with a fictional input. Read JSON fields as well as exit codes. The duplicate example exits 1 by design. A comparison can exit 0 and still say `review`.
 3. For a fix, add a failing example, change the smallest relevant part and rerun both the example and its control. Keep tests deterministic and offline.
 4. Run `python -m unittest discover -s tests`. For changes to the CLI, also run `python -m coapi status` and `python -m coapi demo`. Check the rendered layout at desktop and phone widths for site changes.

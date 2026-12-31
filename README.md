@@ -1,3 +1,9 @@
+# Arma Reforger Modding & Server QA Framework
+
+**Conflict Operations · Everon 1989** &nbsp; / &nbsp; [Python tools v0.5.2](https://github.com/synlo/conflict-operations-api/releases/tag/v0.5.2)
+
+Investigate AI patrols, multiplayer controls and server FPS in **Arma Reforger**. Try the interactive field lab in your browser, run the offline Python checks or take five Enforce Script examples into Enfusion Workbench.
+
 <p align="center">
   <a href="docs/players.md"><img src="assets/play.svg" width="156" alt="Play on Everon"></a>
   <a href="docs/reforger.md"><img src="assets/build.svg" width="156" alt="Build an Arma Reforger mod"></a>
@@ -5,16 +11,16 @@
   <a href="https://discord.gg/JhcPQbXdEB"><img src="assets/discord.svg" width="156" alt="Join the community Discord"></a>
 </p>
 
-![Conflict Operations on Everon](assets/conflict-operations-everon.png)
-
-# Conflict Operations · Everon 1989
-
-**Arma Reforger · Crossplay** &nbsp; / &nbsp; [Python tools v0.5.2](https://github.com/synlo/conflict-operations-api/releases/tag/v0.5.2)
-
-Join the US or USSR, keep the island supply routes open and fight for control of Everon. This repository brings together our player guide, Enforce Script examples and offline tools for investigating what happens during a match.
+[![Conflict Operations on Everon, the Arma Reforger crossplay campaign](assets/conflict-operations-everon.png)](https://synlo.github.io/conflict-operations-api/)
 
 [![Community checks](https://github.com/synlo/conflict-operations-api/actions/workflows/public-policy.yml/badge.svg?branch=main)](https://github.com/synlo/conflict-operations-api/actions/workflows/public-policy.yml)
 [**Interactive field guide**](https://synlo.github.io/conflict-operations-api/) · [Workshop](https://reforger.armaplatform.com/workshop/214D2C8E8B057F3C) · [Player patch notes](https://reforger.armaplatform.com/workshop/214D2C8E8B057F3C/changelog) · [Report a gameplay issue](https://github.com/synlo/conflict-operations-api/issues/new?template=gameplay.yml)
+
+## Why did 238 AI patrol points produce zero decisions?
+
+The private Everon test loaded every patrol point, but the campaign had AI spawning disabled. After correcting the scenario, we recorded **30,381 patrol decisions** across three workloads. In 15 severe-pressure cases, the server delayed the patrol at a distance and spawned it when the observer approached.
+
+The tracker also missed two earlier deferrals because it followed different patrols. Can you tell which group came back? [Try the interactive patrol case](https://synlo.github.io/conflict-operations-api/#patrol) or [read the 2.5.57 field notes](docs/native-testing.md) for the patrol, vehicle, M270 and staff control findings. These are private test observations. See the [Workshop changelog](https://reforger.armaplatform.com/workshop/214D2C8E8B057F3C/changelog) for live changes.
 
 ## Join the campaign
 
@@ -28,9 +34,12 @@ Join the US or USSR, keep the island supply routes open and fight for control of
 
 | I want to… | Start here | Go further |
 | --- | --- | --- |
+| Debug ambient AI | [Match patrols by site and generation](docs/native-testing.md#follow-one-patrol-from-deferral-to-spawn) | [Python example](examples/patrol_trace.py) · [Tests](tests/test_patrol_trace.py) |
+| Check a vehicle that appears to misfire | [Trace a silent weapon callback](docs/native-testing.md#check-a-silent-weapon-callback) | [Separate refits from base protection](docs/native-testing.md#separate-refit-and-protection-tests) |
+| Verify a Game Master button | [Trace the player action](docs/reforger.md#trace-a-player-action) | [Try the input case](https://synlo.github.io/conflict-operations-api/#input) |
 | Write Enforce Script | [Workbench starter guide](docs/reforger.md) | [Five Everon examples](game/everon/README.md) |
 | Investigate server lag | [Compare six matched intervals](#why-did-a-faster-build-feel-worse) | [Client frame counters](examples/frame_windows.py) |
-| Give an AI agent a useful task | [Try three investigations](docs/ai.md) | [Agent instructions](AGENTS.md) · [Machine-readable index](docs/llms.txt) |
+| Give an AI agent a useful task | [Try four investigations](docs/ai.md) | [Agent instructions](AGENTS.md) · [Machine-readable index](docs/llms.txt) |
 | Fix a duplicate vehicle or missing item | [Reproduce the duplicate](docs/field-guide.md#reproduce-the-problem) | [Compare player menus](docs/field-guide.md#compare-the-menus-a-player-actually-opens) |
 | Run a community server | [Operator guide](docs/operations.md) | [Network comparisons](docs/network.md) · [Discord recovery](docs/synchronization.md) |
 | Integrate a local tool | [Local incident API](docs/operations.md#local-api) | [OpenAPI 3.1](docs/openapi.json) |
@@ -45,11 +54,13 @@ A sample update raises typical server FPS while the slowest moments get worse. R
 git clone https://github.com/synlo/conflict-operations-api.git
 cd conflict-operations-api
 python -m examples.field_lab
+python -m examples.patrol_trace
 ```
 
 | Sample case | What the tool finds | What to check next |
 | --- | --- | --- |
 | Server FPS | Six matched pairs. Median **+1%**, low-end **−10%**. Result `review`. | Inspect slow intervals before claiming a gain. |
+| AI patrols | Two delayed patrols and two nearby spawns give only one match. | Check the generation number at the quarry. |
 | Shared action | A visible but disabled control gives `check-availability`. | Check focus and permissions before blaming the network. |
 | Vehicle catalog | Row 2 repeats the transport. The corrected sample has one entry. | Open the actual menu and confirm the intended vehicle appears once. |
 
@@ -90,9 +101,7 @@ Use the [Workshop changelog](https://reforger.armaplatform.com/workshop/214D2C8E
 <details>
 <summary>Source snapshot and history</summary>
 
-# Conflict Operations Framework
-
-**Everon game updates** · [2.5.29 release notes](releases/2.5.29.md) · [Enforce Script and Workbench files](game/everon/README.md) · [Compare server FPS](coapi/framework/frame_compare.py)
+**Selected Everon source snapshot** · [2.5.29 release notes](releases/2.5.29.md) · [Enforce Script and Workbench files](game/everon/README.md) · [Compare server FPS](coapi/framework/frame_compare.py)
 
 [Framework history](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
 

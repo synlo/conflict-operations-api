@@ -5,11 +5,18 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "conflict-operations-community"
 version = "0.5.2"
-description = "Local incident memory, log diagnostics and community integrations"
+description = "Arma Reforger server QA, Enfusion Workbench diagnostics and local incident tracking"
+keywords = ["arma", "arma-reforger", "enfusion", "workbench", "modding", "server-performance"]
 readme = "README.md"
 requires-python = ">=3.11"
 license = {file = "LICENSE"}
 dependencies = []
+
+[project.urls]
+Homepage = "https://synlo.github.io/conflict-operations-api/"
+Repository = "https://github.com/synlo/conflict-operations-api"
+Documentation = "https://github.com/synlo/conflict-operations-api/blob/main/docs/field-guide.md"
+Issues = "https://github.com/synlo/conflict-operations-api/issues"
 
 [project.optional-dependencies]
 discord = ["discord.py==2.7.1"]

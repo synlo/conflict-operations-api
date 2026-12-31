@@ -15,8 +15,8 @@ body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 s
 .wrap { width: min(1160px, 90%); margin-inline: auto }
 h1,h2,h3,p,figure,pre { margin: 0 }
 h1,h2,h3 { line-height: 1.09; letter-spacing: -.045em }
-h1 { font-size: clamp(3.5rem, 5.6vw, 5.2rem); margin-block: .25em }
-h1 em { color: var(--sand); font-style: normal }
+h1 { font-size: clamp(2.7rem, 4.6vw, 3.75rem); margin-block: .25em }
+h1 em { color: var(--sand); font-style: normal; display: block }
 h2 { font-size: clamp(2rem,4vw,3rem) }
 h3 { font-size: clamp(1.4rem,2.5vw,1.65rem); letter-spacing: -.03em }
 p { max-width: 65ch; text-wrap: pretty }
@@ -81,6 +81,8 @@ button[aria-pressed=true] { color: var(--ink); background: var(--sand); border-c
 .terminal code { overflow-wrap: anywhere; white-space: pre-wrap }
 .terminal code::before { content: "$ "; color: var(--sand) }
 .terminal button { min-width: 82px; padding-block: 7px }
+.sources { display: flex; flex-wrap: wrap; gap: 0 26px }
+#patrol [data-view=complete] .metric b { color: #a6ddba }
 .source { display: inline-block; margin-top: 20px; color: var(--paper) }
 .row { justify-content: space-between; flex-wrap: wrap; gap: 20px }
 #filter { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: .9rem; font-weight: 650 }
@@ -90,14 +92,15 @@ input { width: 225px; max-width: 100%; padding: 12px; border-radius: 4px; backgr
 #resources li { display: flex; border-top: 1px solid var(--rule) }
 #resources a { display: grid; width: 100%; grid-template-columns: 95px 1fr auto; align-items: baseline; gap: 14px; color: var(--ink); padding: 17px 0; text-decoration: none; font-size: 1rem }
 #resources a:hover { text-decoration: underline; color: var(--green) }
-#resources a::after { content: "↗"; color: var(--green) }
+#resources a::after { content: "→"; color: var(--green) }
+.out, #resources a::after { display: inline-block; transform: rotate(-45deg) }
 #resources span { text-transform: uppercase; font: bold .75rem var(--mono); letter-spacing: .05em; color: var(--green) }
 footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px }
 footer .actions { margin-top: 0 }
 footer small { width: 100%; border-top: 1px solid #465048; padding-top: 24px; color: var(--muted) }
 @media (max-width: 880px) {
   .intro { grid-template-columns: 1fr 1fr; gap: 30px }
-  h1 { font-size: 6.5vw }
+  h1 { font-size: 5.1vw }
   nav { gap: 18px }
   .github { padding-left: 18px }
   #resources { grid-template-columns: 1fr }
@@ -108,7 +111,7 @@ footer small { width: 100%; border-top: 1px solid #465048; padding-top: 24px; co
   .brand { width: 100% }
   .github { border: 0; padding: 0; margin-left: auto }
   .intro { grid-template-columns: 1fr; padding-block: 30px 40px }
-  h1 { font-size: clamp(2.85rem,11vw,4rem) }
+  h1 { font-size: clamp(2rem,11vw,3.75rem) }
   .intro p:not(.kicker) { font-size: 1rem }
   figure { order: -1 }
   figcaption { font-size: .62rem; letter-spacing: .06em; padding-inline: 10px }
@@ -117,6 +120,7 @@ footer small { width: 100%; border-top: 1px solid #465048; padding-top: 24px; co
   .routes article:first-child { padding-top: 0 }
   .routes p { margin: 10px 0 12px }
   .actions { gap: 18px }
+  #selector { display: grid; grid-template-columns: 1fr 1fr }
   .choices button { padding-inline: 10px; font-size: .84rem }
   #resources a { grid-template-columns: 1fr auto; gap: 5px }
   #resources span { grid-column: 1/-1 }

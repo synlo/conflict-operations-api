@@ -14,7 +14,20 @@ python -m examples.field_lab
 
 The [runner](../examples/field_lab.py) calls the same public Python functions used by the examples. Its JSON envelope includes `schema` set to `coapi.field-lab/v1`, `source` set to `synthetic`, `releaseEvidence` set to `false` and a `cases` object. Each case includes a next check. A successful process means the exercise ran. Read the individual results before drawing a conclusion.
 
-## Three tasks to copy
+## Four tasks to copy
+
+### Track a patrol that disappeared
+
+```text
+Run python -m examples.patrol_trace and read examples/patrol_trace.py.
+Why do two nearby spawns leave one patrol unaccounted for? Identify
+the site, generation and event that close the gap in the complete case.
+Explain why the disabled case is inconclusive. Keep the files unchanged.
+```
+
+**Check the answer.** The limited observer missed both deferrals. The full trace matches Mill 1, but Quarry 1 cannot stand in for Quarry 2. Tick 5 supplies the missing spawn for Quarry 2. With spawning disabled, there is no decision to evaluate. These are invented events to illustrate the matching rule.
+
+[Read the native observations](native-testing.md) · [Try the interactive case](https://synlo.github.io/conflict-operations-api/#patrol) · [Inspect the regression tests](../tests/test_patrol_trace.py)
 
 ### Explain an FPS regression
 

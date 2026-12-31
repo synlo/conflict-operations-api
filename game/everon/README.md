@@ -1,6 +1,6 @@
 # Everon development files
 
-**Current published build in this snapshot** 2.5.29
+**Selected source snapshot** · 2.5.29 · [Check the current Workshop changelog](https://reforger.armaplatform.com/workshop/214D2C8E8B057F3C/changelog)
 
 [Release notes](../../releases/2.5.29.md) · [Previous update](../../releases/2.5.28.md) · [Community license](../../LICENSE)
 
@@ -32,7 +32,7 @@ The [comparison tool](../../coapi/framework/frame_compare.py) pairs each current
 
 ## Follow updates
 
-Use GitHub Releases to follow game updates tagged `game-vX.Y.Z`. Framework releases use `vX.Y.Z`. Each game release links to a change log and a checksummed selection of reusable source. The Workshop remains the place to install the complete game addon. Provider assets, account data, private moderation tools and production configuration stay out of these packages.
+Use GitHub Releases to follow game updates tagged `game-vX.Y.Z`. Framework releases use `vX.Y.Z`. Check the assets on each tag for a source archive and checksum. Some releases contain notes only. The Workshop remains the place to install the complete game addon. Provider assets, account data, private moderation tools and production configuration stay out of these packages.
 
 ## Diagnose connection timeouts
 

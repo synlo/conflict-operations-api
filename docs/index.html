@@ -4,10 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#121c1c">
-  <title>Conflict Operations · Arma Reforger field guide</title>
-  <meta name="description" content="Deploy on Cold War Everon. Explore the Arma Reforger toolkit with offline Python diagnostics, Workbench examples and reproducible tasks for coding agents.">
-  <meta property="og:title" content="Conflict Operations · Everon 1989">
-  <meta property="og:description" content="Your first deployment, modding references and three interactive diagnostics for Arma Reforger.">
+  <title>Arma Reforger Modding &amp; Server QA Framework | Conflict Operations</title>
+  <meta name="description" content="Test Arma Reforger mods with Enfusion Workbench examples, Python tools v0.5.2 and interactive cases for AI patrols, server FPS and controls. Join Everon 1989.">
+  <link rel="canonical" href="https://synlo.github.io/conflict-operations-api/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://synlo.github.io/conflict-operations-api/">
+  <meta property="og:title" content="Arma Reforger Modding &amp; Server QA Framework | Conflict Operations">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:description" content="Track an AI patrol, compare server FPS or trace a button press. Try four interactive examples or join the Everon crossplay campaign.">
   <meta property="og:image" content="https://raw.githubusercontent.com/synlo/conflict-operations-api/main/assets/conflict-operations-everon.png">
   <link rel="stylesheet" href="field.css">
   <script src="field.js" defer></script>
@@ -23,19 +27,19 @@
       Conflict Operations
     </a>
     <a href="#start">Start here</a><a href="#demo">Field lab</a><a href="#directory">Directory</a>
-    <a class="github" href="https://github.com/synlo/conflict-operations-api">GitHub ↗</a>
+    <a class="github" href="https://github.com/synlo/conflict-operations-api">GitHub <span class="out" aria-hidden="true">→</span></a>
   </nav>
 </header>
 <main id="briefing">
   <div class="cover">
     <div class="wrap intro">
       <div>
-        <p class="kicker">Arma Reforger &nbsp; / &nbsp; Field guide</p>
-        <h1>Everon, <em>1989</em></h1>
-        <p>Pick a squad. Keep the radios linked. Get supplies to the front. Join the Cold War campaign or explore the tools behind it.</p>
+        <p class="kicker">Everon 1989 &nbsp; / &nbsp; Field guide</p>
+        <h1>Arma Reforger <em>QA Framework</em></h1>
+        <p>Join the US or USSR on PC, Xbox or PlayStation. Explore the modding tools behind the campaign. Track AI patrols, trace a button press or compare server FPS.</p>
         <div class="actions">
           <a class="button" href="https://github.com/synlo/conflict-operations-api/blob/main/docs/players.md">Join the campaign <span>→</span></a>
-          <a class="quiet" href="https://discord.gg/JhcPQbXdEB">Discord ↗</a>
+          <a class="quiet" href="#patrol">Try the patrol lab ↓</a>
         </div>
       </div>
       <figure>
@@ -49,28 +53,57 @@
     <div class="routes">
       <article><h3>Play on Everon</h3>
         <p>Search <strong>Conflict Operations</strong> in Multiplayer. Join with the required mods and deploy with Default.</p>
-        <a href="https://reforger.armaplatform.com/workshop/214D2C8E8B057F3C">View the Workshop addon ↗</a>
+        <a href="https://reforger.armaplatform.com/workshop/214D2C8E8B057F3C">View the Workshop addon <span class="out" aria-hidden="true">→</span></a>
       </article>
       <article><h3>Build a mod</h3>
         <p>Open a test addon in Workbench. Try five Enforce Script examples, from team balance to frame timing.</p>
         <a href="https://github.com/synlo/conflict-operations-api/blob/main/docs/reforger.md">Get the Workbench guide →</a>
       </article>
       <article><h3>Work with AI</h3>
-        <p>Give your agent a real question, fictional data and a known result. Check its answer against the Python tests.</p>
+        <p>Ask a coding agent to find a missing patrol or compare server FPS. Check the answer against the Python tests.</p>
         <a href="https://github.com/synlo/conflict-operations-api/blob/main/docs/ai.md">Copy an investigation →</a>
       </article>
     </div>
   </section>
   <section id="demo" aria-labelledby="lab-name">
     <div class="wrap">
-      <p class="kicker">02 &nbsp; / &nbsp; Field lab &nbsp; · &nbsp; Framework 0.5.2</p>
+      <p class="kicker">02 &nbsp; / &nbsp; Field lab &nbsp; · &nbsp; Tools 0.5.2</p>
       <h2 id="lab-name">Read the evidence</h2>
-      <p>Try three fictional cases. Change one observation and watch the verdict. Run the matching commands in a source checkout with Python 3.11+.</p>
+      <p>Try four fictional cases. Change one observation and watch the verdict. Run the matching commands in a source checkout with Python 3.11+.</p>
       <div id="selector" class="choices" role="group" aria-label="Choose a case" hidden>
-        <button aria-pressed="true" aria-controls="fps">Server FPS</button>
+        <button aria-pressed="true" aria-controls="patrol">AI patrols</button>
+        <button aria-pressed="false" aria-controls="fps">Server FPS</button>
         <button aria-pressed="false" aria-controls="input">Button input</button>
         <button aria-pressed="false" aria-controls="catalog">Vehicle catalog</button>
       </div>
+      <article class="lab" id="patrol">
+        <div>
+          <h3>Did both patrols come back?</h3>
+          <p>Two patrols waited while players were far away. Later, two patrols spawned nearby. Match each group by site and generation to see which ones came back.</p>
+          <div class="choices" role="group" aria-label="Patrol observations" hidden>
+            <button aria-pressed="true" data-state="partial">First count</button>
+            <button aria-pressed="false" data-state="complete">Next spawn</button>
+            <button aria-pressed="false" data-state="disabledAI">AI off</button>
+          </div>
+        </div>
+        <div class="result" aria-live="polite" aria-atomic="true">
+          <div data-view="partial">
+            <div class="metric"><strong>Mill</strong><span>#1 → #1</span><b>1 / 1</b></div>
+            <div class="metric"><strong>Quarry</strong><span>#2 → #1</span><b>0 / 1</b></div>
+            <p><code>incomplete</code>Only the mill patrol matches. The quarry group that spawned belongs to an older generation.</p>
+          </div>
+          <div data-view="complete" hidden>
+            <div class="metric"><strong>Mill</strong><span>#1 → #1</span><b>1 / 1</b></div>
+            <div class="metric"><strong>Quarry</strong><span>#2 → #2</span><b>1 / 1</b></div>
+            <p><code>matched</code>The third nearby spawn is Quarry #2. Both delayed groups now have a matching return.</p>
+          </div>
+          <div data-view="disabledAI" hidden>
+            <strong>0 patrol decisions</strong>
+            <p><code>inconclusive</code>The scenario loaded the sites with spawning turned off. Enable ambient AI and check for a decision before testing recovery.</p>
+          </div>
+        </div>
+        <div class="terminal"><code>python -m examples.patrol_trace</code></div>
+      </article>
       <article class="lab" id="fps">
         <div>
           <h3>Did the new build feel faster?</h3>
@@ -132,7 +165,11 @@
         </div>
         <div class="terminal"><code>python -m examples.field_lab --case catalog</code></div>
       </article>
-      <a class="source" href="https://github.com/synlo/conflict-operations-api/blob/main/examples/field_lab.py">View the Python behind the samples ↗</a>
+      <div class="sources">
+        <a class="source" href="https://github.com/synlo/conflict-operations-api/blob/main/docs/native-testing.md">Read the Enfusion field notes <span class="out" aria-hidden="true">→</span></a>
+        <a class="source" href="https://github.com/synlo/conflict-operations-api/blob/main/examples/patrol_trace.py">Patrol trace Python <span class="out" aria-hidden="true">→</span></a>
+        <a class="source" href="https://github.com/synlo/conflict-operations-api/blob/main/examples/field_lab.py">Other Python examples <span class="out" aria-hidden="true">→</span></a>
+      </div>
     </div>
   </section>
 
@@ -141,19 +178,22 @@
     <div class="row">
       <h2 id="dir-name">Find a resource</h2>
       <label id="filter" hidden>Filter by keyword
-        <input type="search" placeholder="Try “FPS” or “AI”" autocomplete="off" aria-controls="resources">
+        <input type="search" placeholder="Try “patrols” or “Xbox”" autocomplete="off" aria-controls="resources">
       </label>
     </div>
     <p id="match" role="status" hidden></p>
     <ul id="resources">
-      <li><a href="https://github.com/synlo/conflict-operations-api/blob/main/docs/players.md"><span>Players</span>First spawn, island radios and connection help</a></li>
+      <li data-keywords="join xbox playstation ps5 pc console crossplay loadout arsenal kit rank faction server disconnect reconnect download connection radio"><a href="https://github.com/synlo/conflict-operations-api/blob/main/docs/players.md"><span>Players</span>Join Everon, deploy and fix connection problems</a></li>
+      <li data-keywords="support join help ticket"><a href="https://discord.gg/JhcPQbXdEB"><span>Players</span>Community Discord and private support</a></li>
       <li><a href="https://reforger.armaplatform.com/workshop/214D2C8E8B057F3C/changelog"><span>Players</span>Workshop patch notes</a></li>
       <li><a href="https://github.com/synlo/conflict-operations-api/issues/new?template=gameplay.yml"><span>Players</span>Report a gameplay bug</a></li>
-      <li><a href="https://github.com/synlo/conflict-operations-api/blob/main/docs/reforger.md"><span>Modding</span>Workbench, Enforce Script and Bohemia samples</a></li>
+      <li data-keywords="MOB artillery MLRS refit callback BTR-70 FPS testing Enfusion weapons vehicle performance"><a href="https://github.com/synlo/conflict-operations-api/blob/main/docs/native-testing.md"><span>Modding</span>AI patrols, M270 firing and staff controls</a></li>
+      <li data-keywords="QA AI ambient spawn activation deferral trace"><a href="#patrol"><span>Field lab</span>Track patrols in your browser</a></li>
+      <li data-keywords="Arma Reforger Enfusion script game master controller GM input button"><a href="https://github.com/synlo/conflict-operations-api/blob/main/docs/reforger.md"><span>Modding</span>Workbench, Enforce Script and Bohemia samples</a></li>
       <li><a href="https://github.com/synlo/conflict-operations-api/tree/main/game/everon"><span>Modding</span>Everon source and server FPS comparison</a></li>
       <li><a href="https://github.com/synlo/conflict-operations-api/blob/main/docs/field-guide.md"><span>Modding</span>Catalogs, dependencies and package verification</a></li>
       <li><a href="https://github.com/synlo/conflict-operations-api/releases/tag/v0.5.2"><span>Tools</span>Python CLI v0.5.2 and checksums</a></li>
-      <li><a href="https://github.com/synlo/conflict-operations-api/blob/main/docs/ai.md"><span>AI</span>Prompts for FPS, input and catalog checks</a></li>
+      <li><a href="https://github.com/synlo/conflict-operations-api/blob/main/docs/ai.md"><span>AI</span>Prompts for patrols, FPS, input and catalog checks</a></li>
       <li><a href="https://github.com/synlo/conflict-operations-api/blob/main/AGENTS.md"><span>AI</span>Agent instructions and test commands</a></li>
       <li><a href="llms.txt"><span>AI</span>Plain-text project index</a></li>
       <li><a href="openapi.json"><span>API</span>OpenAPI specification for the local incident store</a></li>
@@ -173,8 +213,8 @@
       <p>Report a bug, contribute an example or help with hosting, hardware and storage. Support is voluntary. Everyone gets the same gameplay access.</p>
     </div>
     <div class="actions">
-      <a class="button" href="https://ko-fi.com/conflictoperations">Support on Ko-fi ↗</a>
-      <a class="quiet" href="https://discord.gg/JhcPQbXdEB">Join Discord ↗</a>
+      <a class="button" href="https://ko-fi.com/conflictoperations">Support on Ko-fi <span class="out" aria-hidden="true">→</span></a>
+      <a class="quiet" href="https://discord.gg/JhcPQbXdEB">Join Discord <span class="out" aria-hidden="true">→</span></a>
     </div>
     <small>Independent community project by <a href="https://github.com/synlo">synlo</a> · <a href="https://github.com/synlo/conflict-operations-api/blob/main/LICENSE">Noncommercial Community License</a> · <a href="https://github.com/synlo/conflict-operations-api/blob/main/NOTICE.md">Credits</a></small>
   </div>
